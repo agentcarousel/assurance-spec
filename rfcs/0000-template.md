@@ -14,8 +14,8 @@ The concrete problem, with an example bundle or use case.
 ## Specification
 Normative text, using RFC 2119 keywords, and the exact schema changes.
 
-## Honesty invariants
-Which INV-n this change touches, and how it preserves them.
+## Honesty rules
+Which of INV-1 to INV-8 this change touches, and how it keeps them.
 
 ## Compatibility
 What happens to existing conformant documents and verifiers.

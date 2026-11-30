@@ -7,8 +7,8 @@ Do not open a public issue.
 In scope:
 
 - A verification bypass, where a tampered or forged bundle reaches `verified`.
-- An honesty-invariant bypass, where a misleading bundle reaches `verified` without being reported
-  `nonconformant`.
+- A way around the honesty rules (INV-1 to INV-8), where a misleading bundle reaches `verified`
+  instead of `nonconformant`.
 - Unsafe archive handling in a verifier.
 - Disclosure defaults that leak sensitive material.
 

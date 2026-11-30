@@ -12,8 +12,8 @@ Producers MUST, by default:
 Disclosing more MUST require an explicit producer action, and the result MUST be recorded in
 `disclosure`. Publishing a bundle to any registry follows the same defaults.
 
-Test suites built on real personal data, protected health information, or customer content
-SHOULD NOT be used to produce evidence intended for exchange. Synthetic data is RECOMMENDED.
+Test suites built on real personal data, protected health information or customer content SHOULD
+NOT be used for evidence that will be shared. Synthetic data is RECOMMENDED.
 
 ## 6.2 Bundle handling
 
@@ -28,16 +28,16 @@ also MUST:
 
 Producers hold their own signing keys. A registry or hosted service MUST NOT be required to hold
 or vouch for producer keys. Key distribution and revocation are the relying party's trust policy.
-A future RFC may standardize key discovery. It will not make discovery mandatory for verification.
+A future RFC may standardize how to find keys. Verification will never depend on it.
 
 ## 6.4 Threats this specification does not address
 
-- **A dishonest producer.** A producer can run a weak suite honestly, or falsify a run outright.
-  Signatures prove origin, not truthfulness. Independent re-execution and assessor determinations
-  ([07-trust-profiles.md](07-trust-profiles.md)) address this.
-- **Suite overfitting.** An agent tuned to pass a known suite. Holdout suites and suite rotation
-  are profile concerns.
-- **Behavior in production.** Evidence describes behavior under test. Runtime monitoring is out of
+- A dishonest producer. A producer can run a weak suite honestly, or fake a run. A signature shows
+  who signed, not that the content is true. Independent re-runs and reviewer judgements
+  ([section 7](07-trust-profiles.md)) are the answer.
+- Suite overfitting: an agent tuned to pass a known suite. Holdout suites and rotation belong in
+  profiles.
+- Behavior in production. Evidence describes behavior under test. Runtime monitoring is out of
   scope.
 
 ## 6.5 Reporting vulnerabilities

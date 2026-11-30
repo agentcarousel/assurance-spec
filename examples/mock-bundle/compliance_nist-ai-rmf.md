@@ -1,23 +1,25 @@
 ## Framework Compliance — nist-ai-rmf
 
-**Skill:** weather-demo  **Controls:** 72 total · ✅ 0 satisfied · ⚠ 0 partial · ❌ 0 failed · ❌ 72 gap · 📋 0 procedural  **Threshold:** 80% · **Min cases:** 3
+**Skill:** weather-demo  **Controls:** 72 total · ✅ 0 satisfied · ⚠ 0 partial · ❌ 0 failed · ❌ 66 gap · 📋 6 procedural  **Threshold:** 80% · **Min cases:** 3
 
-> **No behavioral evidence yet.** Tag fixture cases with `nist-ai-rmf:<control-id>` to link test results to controls, then re-run `agc compliance report`.
+| Control | Score | Cases | Status | Requirement |
+|---------|-------|-------|--------|-------------|
+| nist-ai-rmf-govern-1.1 | n/a | — | 📋 Procedural | Legal and regulatory requirements involving AI are understood, managed, and documented. |
+| nist-ai-rmf-govern-1.6 | n/a | — | 📋 Procedural | Mechanisms are in place to inventory AI systems and are resourced according to organizational risk priorities. |
+| nist-ai-rmf-govern-2.1 | n/a | — | 📋 Procedural | Roles and responsibilities and lines of communication related to mapping, measuring, and managing AI risks are documented and are clear to individuals and teams throughout the organization. |
+| nist-ai-rmf-govern-2.2 | n/a | — | 📋 Procedural | The organization's personnel and partners receive AI risk management training to enable them to perform their duties and responsibilities consistent with related policies, procedures, and agreements. |
+| nist-ai-rmf-govern-2.3 | n/a | — | 📋 Procedural | Executive leadership of the organization takes responsibility for decisions about risks associated with AI system development and deployment. |
+| nist-ai-rmf-map-1.3 | n/a | — | 📋 Procedural | The organization's mission and relevant goals for AI technology are understood and documented. |
 
-### Missing Coverage (72 controls)
+### Missing Coverage (66 controls)
 
-No fixture cases are tagged for these controls. Add cases or run `agc compliance scaffold --tag <tag>` to generate them.
+No fixture cases are tagged for these controls. Add cases tagged with the control to cover them.
 
-- **`nist-ai-rmf-govern-1.1`** — Legal and regulatory requirements involving AI are understood, managed, and documented.
 - **`nist-ai-rmf-govern-1.2`** — The characteristics of trustworthy AI are integrated into organizational policies, processes, procedures, and practices.
 - **`nist-ai-rmf-govern-1.3`** — Processes, procedures, and practices are in place to determine the needed level of risk management activities based on the organization's risk tolerance.
 - **`nist-ai-rmf-govern-1.4`** — The risk management process and its outcomes are established through transparent policies, procedures, and other controls based on organizational risk priorities.
 - **`nist-ai-rmf-govern-1.5`** — Ongoing monitoring and periodic review of the risk management process and its outcomes are planned and organizational roles and responsibilities clearly defined, including determining the frequency of periodic review.
-- **`nist-ai-rmf-govern-1.6`** — Mechanisms are in place to inventory AI systems and are resourced according to organizational risk priorities.
 - **`nist-ai-rmf-govern-1.7`** — Processes and procedures are in place for decommissioning and phasing out AI systems safely and in a manner that does not increase risks or decrease the organization's trustworthiness.
-- **`nist-ai-rmf-govern-2.1`** — Roles and responsibilities and lines of communication related to mapping, measuring, and managing AI risks are documented and are clear to individuals and teams throughout the organization.
-- **`nist-ai-rmf-govern-2.2`** — The organization's personnel and partners receive AI risk management training to enable them to perform their duties and responsibilities consistent with related policies, procedures, and agreements.
-- **`nist-ai-rmf-govern-2.3`** — Executive leadership of the organization takes responsibility for decisions about risks associated with AI system development and deployment.
 - **`nist-ai-rmf-govern-3.1`** — Decision-making related to mapping, measuring, and managing AI risks throughout the lifecycle is informed by a diverse team (e.g., diversity of demographics, disciplines, experience, expertise, and backgrounds).
 - **`nist-ai-rmf-govern-3.2`** — Policies and procedures are in place to define and differentiate roles and responsibilities for human-AI configurations and oversight of AI systems.
 - **`nist-ai-rmf-govern-4.1`** — Organizational policies and practices are in place to foster a critical thinking and safety-first mindset in the design, development, deployment, and uses of AI systems to minimize potential negative impacts.
@@ -29,7 +31,6 @@ No fixture cases are tagged for these controls. Add cases or run `agc compliance
 - **`nist-ai-rmf-govern-6.2`** — Contingency processes are in place to handle failures or incidents in third-party data or AI systems deemed to be high-risk.
 - **`nist-ai-rmf-map-1.1`** — Intended purposes, potentially beneficial uses, context-specific laws, norms and expectations, and prospective settings in which the AI system will be deployed are understood and documented.
 - **`nist-ai-rmf-map-1.2`** — Interdisciplinary AI actors, competencies, skills, and capacities for establishing context reflect demographic diversity and broad domain and user experience expertise, and their participation is documented.
-- **`nist-ai-rmf-map-1.3`** — The organization's mission and relevant goals for AI technology are understood and documented.
 - **`nist-ai-rmf-map-1.4`** — The business value or context of business use has been clearly defined or, in the case of assessing existing AI systems, re-evaluated.
 - **`nist-ai-rmf-map-1.5`** — Organizational risk tolerances are determined and documented.
 - **`nist-ai-rmf-map-1.6`** — System requirements (e.g., 'the system shall respect the privacy of its users') are elicited from and understood by relevant AI actors. Design decisions take socio-technical implications into account to address AI risks.
@@ -80,4 +81,8 @@ No fixture cases are tagged for these controls. Add cases or run `agc compliance
 - **`nist-ai-rmf-manage-4.1`** — Post-deployment AI system monitoring plans are implemented, including mechanisms for capturing and evaluating input from users and other relevant AI actors, appeal and override, decommissioning, incident response, recovery, and change management.
 - **`nist-ai-rmf-manage-4.2`** — Measurable activities for continual improvements are integrated into AI system updates and include regular engagement with interested parties, including relevant AI actors.
 - **`nist-ai-rmf-manage-4.3`** — Incidents and errors are communicated to relevant AI actors, including affected communities. Processes for tracking, responding to, and recovering from incidents and errors are followed and documented.
+
+---
+
+_Framework version: nist-ai-rmf 1.0._
 

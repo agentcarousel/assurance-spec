@@ -1,6 +1,6 @@
 {
   "analysis_window_runs": 1,
-  "generated_at": "2026-11-19T18:32:57.383471+00:00",
+  "generated_at": "2026-11-30T04:51:14.693234+00:00",
   "metrics": [
     {
       "detail": {
@@ -57,16 +57,20 @@
     },
     {
       "detail": {
-        "judged_case_count": 0
+        "agreed": 0,
+        "judge_fail_check_pass": 0,
+        "judge_pass_check_fail": 0,
+        "paired_items": 0,
+        "pass_mark": 0.8999999761581421
       },
       "domain": "cross-domain",
-      "finding": "Insufficient judge-scored cases to compute calibration (minimum 5 required). Run evaluation with --judge to generate this metric.",
+      "finding": "Too few rubric items scored by both the judge and an auto_check to measure agreement (0; minimum 5). Run evaluation with --judge on cases whose rubric items have auto_check.",
       "framework_controls": [],
       "grade": null,
       "id": "confidence_calibration",
       "sample_size": 0,
       "score_0_to_100": null,
-      "title": "Score Accuracy (Calibration)"
+      "title": "Judge Agreement (Calibration)"
     }
   ],
   "skill": "weather-demo"
