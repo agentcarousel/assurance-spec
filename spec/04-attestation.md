@@ -58,7 +58,7 @@ A bundle without a signature can be checked for integrity only. Signing keys bel
 producer. Verifiers obtain public keys through their own trust policy, never by fetching them from
 a URL inside the bundle.
 
-**Planned for 0.2 (RFC):** a DSSE envelope around the statement, signed with Ed25519 or
+**Planned (RFC):** a DSSE envelope around the statement, signed with Ed25519 or
 ECDSA-P256 keys or with Sigstore keyless signing. With it, standard [in-toto](https://in-toto.io/) tooling can verify the
 statement on its own.
 

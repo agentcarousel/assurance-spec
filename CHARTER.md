@@ -1,6 +1,6 @@
 # Architecture and Technical Charter, v0.1 (draft)
 
-> **Status:** Version 0.1.0, a draft, released 2026-11-22. Nothing here is stable before 1.0.
+> **Status:** Version 0.2.0, a draft, released 2026-11-29 (0.1.0: 2026-11-22). Nothing here is stable before 1.0.
 >
 > **Name:** the AgentCarousel Specification ("AgentCarousel Spec" for short). It carries the
 > AgentCarousel name because AgentCarousel founded and stewards it. Conformance never depends on an
@@ -137,13 +137,13 @@ commonly overstates what was shown.
 ## 6. Reference implementation status
 
 The AgentCarousel CLI (`agc`) is the reference implementation. Version 0.8.1 did not satisfy this
-charter. Version 0.9.0 closed most gaps, 0.9.1 emits this draft's identifiers, and 0.10.1 is the
-current release. Tool calls are
+charter. Version 0.9.0 closed most gaps, 0.9.1 emits this draft's identifiers, and 0.14.0 emits
+version 0.2.0. Tool calls are
 still synthesized, so no evidence from the reference implementation supports a claim about tool
 behaviour. This table is kept current so that nobody, including AgentCarousel, overstates what the
 reference implementation proves.
 
-| Area | Before 0.9 (v0.8.1) | v0.9.1 and later (current: v0.10.1) | Spec requirement |
+| Area | Before 0.9 (v0.8.1) | v0.9.1 and later (0.2 from v0.14.0) | Spec requirement |
 |---|---|---|---|
 | Signing | Hashes only | minisign signature over `MANIFEST.json`, covering evidence and statement | §4 attestation |
 | Offline verification | `trust-check` contacts the registry first | `agc verify` checks integrity, signature, and v0.1 conformance offline | INV-6 |
@@ -154,7 +154,7 @@ reference implementation proves.
 | Prompt disclosure | `prompt.md` uploaded whenever present | Withheld by default; `--include-prompt` to disclose | INV-7 |
 | Agent identity | Free-text name only | Optional declared `agent` block; documented fallback id | §4 |
 | Trust states | Registry tiers unsigned, never demoted, auto-promoted | Unchanged (registry not yet updated) | §8: not part of this specification |
-| OSCAL Assessment Results | Built from compliance scores over recent run history | **Not aligned.** Still built from run history, not from `evidence.json`: one observation per assessed control rather than per case, every method `TEST` (including `llm_judge` scores), and custom properties without an `ns` | [spec/08 §8.3](spec/08-interop.md#83-oscal-assessment-results) |
+| OSCAL Assessment Results | Built from compliance scores over recent run history | **Not aligned.** Still built from run history, not from `evidence.json`: one observation per assessed control rather than per case, and every method `TEST` (including `llm_judge` scores). From v0.14.0, custom properties carry the namespace `https://agentcarousel.com/spec/ns/oscal` | [spec/08 §8.3](spec/08-interop.md#83-oscal-assessment-results) |
 
 ## 7. Relationship to existing standards
 
@@ -221,7 +221,8 @@ Releases are gated on interoperability, not on dates.
 | Release | Gate |
 |---|---|
 | **0.1 (released as 0.1.0)** | Schemas, prose, and a conformance kit. The reference CLI emits conformant evidence, and the independent Python verifier in `conformance/` verifies it. |
-| **0.2** | RFCs accepted for assurance profiles and dimensions, for a normative portable test-definition schema, and for DSSE-native signing. Observed tool calls exist in at least one implementation. |
+| **0.2 (released as 0.2.0)** | `needs_human_review` ([RFC 0001](rfcs/0001-needs-human-review.md)) with schemas and conformance vectors. The reference CLI emits 0.2 evidence and `verify.py` verifies it. |
+| **0.3** | RFCs accepted for assurance profiles and dimensions, for a normative portable test-definition schema, and for DSSE-native signing. Observed tool calls exist in at least one implementation. |
 | **0.9** | At least one producer not written by AgentCarousel emits conformant evidence, and at least two independent verifiers agree on the conformance vectors. |
 | **1.0** | Stable identifiers resolve to the published schemas, and external implementers sit on the steering group. |
 

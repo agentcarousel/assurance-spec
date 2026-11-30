@@ -2,7 +2,12 @@
 
 ## [Unreleased]
 
-### Added (0.2.0, proposed in [RFC 0001](rfcs/0001-needs-human-review.md))
+## [0.2.0] — 2026-11-29 (draft)
+
+Draft: nothing is stable before 1.0, and a minor version may break compatibility (see
+[VERSIONING.md](VERSIONING.md)). 0.1 documents stay valid against `schemas/0.1/`.
+
+### Added (proposed in [RFC 0001](rfcs/0001-needs-human-review.md))
 - **`needs_human_review`** as an assertion `outcome` and a case `status`, with a REQUIRED
   `summary.needs_human_review` count and a registered `needs_human_review` limitation.
 - **SEM-009** (case status agrees with its assertions) and **SEM-010** (the limitation lists every
@@ -12,10 +17,15 @@
 - Conformance vectors for 0.2.
 
 ### Changed
-- The 14-day comment period was not observed before the reference implementation adopted RFC 0001.
-  The RFC stays open for comment until 2026-12-13.
-
-### Changed
+- The 14-day comment period in [GOVERNANCE.md](GOVERNANCE.md) was not observed: 0.2.0 is tagged and
+  the reference implementation adopted RFC 0001 while the RFC is still open for comment, until
+  2026-12-13. Comments are answered in the RFC, and a change they require ships in a later release.
+- [CHARTER.md §11](CHARTER.md#11-roadmap-and-release-gates): 0.2.0 ships only RFC 0001. The gates
+  previously listed for 0.2 (profiles and dimensions, a normative test-definition schema,
+  DSSE-native signing, observed tool calls) now gate 0.3. DSSE in spec/04 is marked as planned
+  without a version.
+- Reference implementation status refers to AgentCarousel CLI 0.14.0, which emits 0.2.0 evidence
+  and agrees with `conformance/verify.py` on all 24 vectors.
 - Removed an incorrect statement from CHARTER.md §7: it said AgentCarousel had submitted public
   comments on NIST AI 200-2. No comment was submitted on behalf of AgentCarousel.
 - CHARTER.md §6 now lists the reference implementation's OSCAL Assessment Results as not aligned
