@@ -7,7 +7,7 @@ A producer runs an evaluation and writes a bundle. Anyone else can check that bu
 without the producer's tools, a model vendor, or a registry. The check confirms what was tested,
 against which configuration, by which method, with what result, and what was *not* tested.
 
-> **Status: version 0.1.0, a draft. Not stable before 1.0.** Identifiers use the base
+> **Status: version 0.1.0, a draft; 0.2.0 proposed in [RFC 0001](rfcs/0001-needs-human-review.md). Not stable before 1.0.** Identifiers use the base
 > `https://agentcarousel.com/spec/`.
 > They are names: verifiers never fetch them.
 

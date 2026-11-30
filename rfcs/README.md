@@ -9,6 +9,12 @@
 4. An accepted RFC is merged together with its schema changes and conformance vectors. A normative
    change without vectors is not accepted.
 
+## RFCs
+
+| RFC | Status |
+|---|---|
+| [0001: `needs_human_review`](0001-needs-human-review.md) | Open for comment until 2026-12-13; adopted early by AgentCarousel CLI 0.14.0 |
+
 ## Planned RFCs
 
 | Topic | Notes |

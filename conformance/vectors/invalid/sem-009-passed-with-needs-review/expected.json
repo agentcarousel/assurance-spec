@@ -1,0 +1,7 @@
+{
+  "description": "A case reported as passed has an assertion that needs human review (INV-1).",
+  "result": "nonconformant",
+  "rules": [
+    "SEM-009"
+  ]
+}

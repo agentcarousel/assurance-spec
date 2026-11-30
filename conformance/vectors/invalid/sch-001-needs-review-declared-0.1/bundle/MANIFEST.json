@@ -1,0 +1,53 @@
+{
+  "files": [
+    {
+      "path": "REDACTION_POLICY.md",
+      "sha256": "sha256:ca3c5fe9e92adf677326b167a6127ef260b0e809229b08aea51d0d6fc5791edf"
+    },
+    {
+      "path": "assessment-results.oscal.json",
+      "sha256": "sha256:00dade306761ea2fba3d4b6c04fbc359480d7876b0c67bb95a626610bf61a220"
+    },
+    {
+      "path": "attestation.intoto.json",
+      "sha256": "sha256:613c6b8eca1ba893979dee1c2e46b1d6acb5c6883a5548b7863a22adb33f0339"
+    },
+    {
+      "path": "compliance_eu-ai-act.md",
+      "sha256": "sha256:c5a2b05fc9dcc1a2088b1a1006388e49171aee55ec33bd78f6ce500bb788fa87"
+    },
+    {
+      "path": "compliance_iso-42001.md",
+      "sha256": "sha256:db3b2602008001cf40254572835d4145f3a9df521821216e4be116a1b503c54e"
+    },
+    {
+      "path": "compliance_nist-ai-rmf.md",
+      "sha256": "sha256:635f68930364a93c1a3d8ab133c9814336d6bb1ebaf4c331b83e199e1a94a969"
+    },
+    {
+      "path": "environment_fingerprint.json",
+      "sha256": "sha256:91d56686982f3aa3fdbd4d5f175061ad161b9e70b440dfb12c53e9fc316bd4fb"
+    },
+    {
+      "path": "evidence.json",
+      "sha256": "sha256:91acb41734553f1dd4c020f4b91f758e2c754d95ace8d8189e0f9278ae820f8b"
+    },
+    {
+      "path": "fixture_bundle.lock",
+      "sha256": "sha256:e7735959c3cc3a4894d704cdf5a959220857f9f9248a4c2e754664d7a7faa3ea"
+    },
+    {
+      "path": "metrics.json",
+      "sha256": "sha256:21ad8decd49908bbbbd320463e6a6be9b3af1e30ceaa15511b49f2355e73cef2"
+    },
+    {
+      "path": "report.md",
+      "sha256": "sha256:6783991cc177a225c39534b852d202ed718aae1ba3cee2fedfdeb494e28fcbfc"
+    },
+    {
+      "path": "run.json",
+      "sha256": "sha256:2b8792940a0514ad8b0875d9a57038cae082ab623a4b02de60f2f40b9cd7bf84"
+    }
+  ],
+  "manifest_version": 1
+}

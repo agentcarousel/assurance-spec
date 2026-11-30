@@ -1,6 +1,7 @@
 # 5. Verification procedure
 
-A verifier needs only the bundle, the schemas in [`schemas/0.1/`](../schemas/0.1/), and,
+A verifier needs only the bundle, the schemas for the version the bundle declares (for example
+[`schemas/0.2/`](../schemas/0.2/)), and,
 optionally, a public key it already trusts. It MUST NOT use the network (INV-6). Each step names
 the rule id reported on failure.
 
@@ -16,8 +17,11 @@ the rule id reported on failure.
    skip this step and do not report the result as authenticated.
 6. **Required documents (BND-005).** `evidence.json` and `attestation.intoto.json` MUST be present
    and listed.
-7. **Schemas (SCH-001).** Validate `evidence.json` and `attestation.intoto.json` against their
-   schemas, resolving `$ref`s locally only.
+7. **Schemas (SCH-001).** Validate `evidence.json` and `attestation.intoto.json` against the
+   schemas of the version they declare (`spec.version` and the `predicateType` suffix), resolving
+   `$ref`s locally only. A verifier that implements several versions selects the schemas by that
+   declaration and MUST reject a version it does not implement. This specification defines 0.1 and
+   0.2; a 0.1 document cannot carry `needs_human_review`, because the 0.1 schemas do not allow it.
 8. **Semantics (SEM-001 … SEM-008).** Apply the rules in [03-evidence.md §3.6](03-evidence.md#36-semantic-rules).
 9. **Cross-document consistency (XDOC-001 … XDOC-003).**
    - XDOC-001: `predicate.evidence_documents` contains `evidence.json`, and every listed digest

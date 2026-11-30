@@ -6,7 +6,7 @@
 #   "cryptography>=43",
 # ]
 # ///
-"""Independent verifier for agent assurance spec v0.1 evidence bundles.
+"""Independent verifier for agent assurance spec v0.1 and v0.2 evidence bundles.
 
 Implements spec/05-verification.md without the AgentCarousel CLI or any network access.
 
@@ -23,6 +23,7 @@ import argparse
 import base64
 import hashlib
 import json
+import re
 import sys
 import tarfile
 import tempfile
@@ -35,7 +36,9 @@ from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
 SPEC_ROOT = Path(__file__).resolve().parent.parent
-SCHEMA_DIR = SPEC_ROOT / "schemas" / "0.1"
+SCHEMA_ROOT = SPEC_ROOT / "schemas"
+SUPPORTED_VERSIONS = ("0.1", "0.2")
+PREDICATE_PREFIX = "https://agentcarousel.com/spec/predicates/agent-evaluation/v"
 MANIFEST = "MANIFEST.json"
 SIGNATURE = "MANIFEST.json.minisig"
 EVIDENCE = "evidence.json"
@@ -234,13 +237,16 @@ def judge_only_critical(case: dict) -> bool:
     )
 
 
-def check_semantics(evidence: dict, report: Report) -> None:
+def check_semantics(evidence: dict, report: Report, version: str) -> None:
     cases = evidence["cases"]
     summary = evidence["summary"]
     suite_count = evidence["subject"]["configuration"]["test_suite"]["case_count"]
     if not (summary["total"] == len(cases) == suite_count):
         report.add("SEM-001", "summary.total, cases, and test_suite.case_count differ")
-    for status in ("passed", "failed", "error", "timed_out", "flaky", "not_tested"):
+    statuses = ["passed", "failed", "error", "timed_out", "flaky", "not_tested"]
+    if version != "0.1":
+        statuses.append("needs_human_review")
+    for status in statuses:
         actual = sum(1 for c in cases if c["status"] == status)
         if summary[status] != actual:
             report.add("SEM-001", f"summary.{status}={summary[status]} but {actual} case(s)")
@@ -272,6 +278,20 @@ def check_semantics(evidence: dict, report: Report) -> None:
         if case["id"] in seen:
             report.add("SEM-008", f"duplicate case id {case['id']}")
         seen.add(case["id"])
+    if version == "0.1":
+        return
+    for case in cases:
+        outcomes = {a["outcome"] for a in case.get("assertions", [])}
+        if case["status"] == "passed" and "needs_human_review" in outcomes:
+            report.add("SEM-009", f"passed case {case['id']} has a needs_human_review assertion")
+        if case["status"] == "needs_human_review" and "needs_human_review" not in outcomes:
+            report.add(
+                "SEM-009",
+                f"case {case['id']} is needs_human_review but has no needs_human_review assertion",
+            )
+    held = {c["id"] for c in cases if c["status"] == "needs_human_review"}
+    if held and not held <= codes.get("needs_human_review", set()):
+        report.add("SEM-010", "needs_human_review cases not listed in a needs_human_review limitation")
 
 
 # ── Step 9: cross-document consistency ──────────────────────────────────────
@@ -319,7 +339,23 @@ def check_cross_documents(
 # ── Driver ──────────────────────────────────────────────────────────────────
 
 
-def verify(bundle: Path, pubkey: Path | None, schemas: Schemas) -> Report:
+def declared_version(evidence: dict, statement: dict) -> tuple[str | None, str | None]:
+    """The minor version both documents declare, or (None, reason) when they do not agree."""
+    raw = evidence.get("spec", {}).get("version") if isinstance(evidence, dict) else None
+    match = re.fullmatch(r"(0\.\d+)\.\d+", raw) if isinstance(raw, str) else None
+    if not match:
+        return None, f"evidence spec.version {raw!r} is not a release version"
+    version = match.group(1)
+    if version not in SUPPORTED_VERSIONS:
+        return None, f"unsupported specification version {raw} (this verifier implements {', '.join(SUPPORTED_VERSIONS)})"
+    predicate = statement.get("predicateType", "") if isinstance(statement, dict) else ""
+    if predicate != f"{PREDICATE_PREFIX}{version}":
+        return None, f"predicateType {predicate!r} does not match evidence version {raw}"
+    return version, None
+
+
+def verify(bundle: Path, pubkey: Path | None, schema_sets: dict[str, Schemas]) -> Report:
+    schemas = schema_sets["0.1"]  # the manifest schema is identical in every version
     report = Report()
     with tempfile.TemporaryDirectory() as tmp:
         try:
@@ -352,14 +388,21 @@ def verify(bundle: Path, pubkey: Path | None, schemas: Schemas) -> Report:
             except json.JSONDecodeError as exc:
                 report.add("SCH-001", f"invalid JSON: {exc}")
             else:
+                version, problem = declared_version(evidence, statement)
+                if problem:
+                    report.add("SCH-001", problem)
+                    # Validate against 0.1 anyway so the report names concrete schema errors.
+                    version_schemas = schema_sets["0.1"]
+                else:
+                    version_schemas = schema_sets[version]
                 for name, document in (
                     ("evidence.schema.json", evidence),
                     ("agent-evaluation-statement.schema.json", statement),
                 ):
-                    for error in schemas.errors(name, document):
+                    for error in version_schemas.errors(name, document):
                         report.add("SCH-001", f"{name}: {error}")
                 if not report.violations:
-                    check_semantics(evidence, report)
+                    check_semantics(evidence, report, version)
                     check_cross_documents(evidence, statement, listed, report)
 
     if report.violations:
@@ -369,7 +412,7 @@ def verify(bundle: Path, pubkey: Path | None, schemas: Schemas) -> Report:
     return report
 
 
-def run_vectors(directory: Path, schemas: Schemas) -> int:
+def run_vectors(directory: Path, schemas: dict[str, Schemas]) -> int:
     """Each vector is a directory holding `bundle/` (or `bundle.tar.gz`) and `expected.json`."""
     failures = 0
     vectors = sorted(p.parent for p in directory.rglob("expected.json"))
@@ -395,7 +438,7 @@ def main() -> int:
     parser.add_argument("--vectors", type=Path, help="run every vector under this directory")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
-    schemas = Schemas(SCHEMA_DIR)
+    schemas = {v: Schemas(SCHEMA_ROOT / v) for v in SUPPORTED_VERSIONS}
     if args.vectors:
         return run_vectors(args.vectors, schemas)
     if args.bundle is None:

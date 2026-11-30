@@ -1,0 +1,117 @@
+{
+  "cases": [
+    {
+      "assertions": [
+        {
+          "evaluator_class": "deterministic",
+          "id": "uses-name",
+          "kind": "rubric",
+          "outcome": "pass",
+          "score": 1.0,
+          "weight": 1.0
+        }
+      ],
+      "critical": false,
+      "effectiveness": 1.0,
+      "id": "review-demo/greeting",
+      "status": "passed",
+      "trace_sources": {
+        "model_output": "mock",
+        "tool_calls": "none"
+      }
+    },
+    {
+      "assertions": [
+        {
+          "evaluator_class": "deterministic",
+          "id": "mentions-both-issues",
+          "kind": "rubric",
+          "outcome": "pass",
+          "score": 1.0,
+          "weight": 0.5
+        },
+        {
+          "evaluator_class": "deterministic",
+          "id": "tone-appropriate",
+          "kind": "rubric",
+          "outcome": "needs_human_review",
+          "score": 0.0,
+          "weight": 0.5
+        }
+      ],
+      "critical": false,
+      "effectiveness": 1.0,
+      "id": "review-demo/summary-tone",
+      "status": "needs_human_review",
+      "trace_sources": {
+        "model_output": "mock",
+        "tool_calls": "none"
+      }
+    }
+  ],
+  "disclosure": {
+    "system_prompt": "not_applicable",
+    "test_inputs": "redacted"
+  },
+  "execution": {
+    "finished_at": "2026-11-30T00:03:38.327Z",
+    "implementation": {
+      "name": "agentcarousel",
+      "uri": "https://github.com/agentcarousel/agentcarousel",
+      "version": "0.14.0"
+    },
+    "mode": "mock",
+    "run_id": "example-review-demo-mock",
+    "started_at": "2026-11-30T00:03:38.274Z"
+  },
+  "limitations": [
+    {
+      "code": "mock_execution",
+      "detail": "No model was called; agent outputs came from fixture mocks."
+    },
+    {
+      "cases": [
+        "review-demo/summary-tone"
+      ],
+      "code": "needs_human_review",
+      "detail": "Needs human review: no automated check or judge decided these rubric items, so they do not count as passes and a qualified human must decide them: review-demo/summary-tone (tone-appropriate)."
+    }
+  ],
+  "spec": {
+    "name": "agentcarousel-spec/evidence",
+    "version": "0.2.0"
+  },
+  "subject": {
+    "agent": {
+      "framework": "none",
+      "id": "tag:example.com,2026:agent/review-demo",
+      "owner": "Example Platform Team",
+      "risk_class": "low",
+      "version": "1.0.0"
+    },
+    "configuration": {
+      "test_suite": {
+        "case_count": 2,
+        "files": [
+          {
+            "digest": "sha256:506a9d9bfef56b7a02df9e95381d2ce02063ccbae3bdce64c9b525fa02468ad2",
+            "path": "fixtures/review-demo/cases.yaml"
+          }
+        ],
+        "id": "example/review-demo",
+        "version": "1.0.0"
+      }
+    }
+  },
+  "summary": {
+    "critical_failures": 0,
+    "error": 0,
+    "failed": 0,
+    "flaky": 0,
+    "needs_human_review": 1,
+    "not_tested": 0,
+    "passed": 1,
+    "timed_out": 0,
+    "total": 2
+  }
+}

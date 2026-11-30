@@ -1,0 +1,7 @@
+{
+  "description": "A document declares spec 0.1 but uses needs_human_review, which 0.1 does not allow.",
+  "result": "nonconformant",
+  "rules": [
+    "SCH-001"
+  ]
+}

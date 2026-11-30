@@ -1,0 +1,7 @@
+{
+  "description": "A held case without the needs_human_review limitation (INV-1).",
+  "result": "nonconformant",
+  "rules": [
+    "SEM-010"
+  ]
+}

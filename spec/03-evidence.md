@@ -1,6 +1,6 @@
 # 3. Evaluation evidence
 
-Schema: [`evidence.schema.json`](../schemas/0.1/evidence.schema.json). File name inside a bundle:
+Schema: [`evidence.schema.json`](../schemas/0.2/evidence.schema.json). File name inside a bundle:
 `evidence.json`.
 
 An evidence document records **exactly one evaluation run** of one configuration (INV-5). It MUST
@@ -32,6 +32,7 @@ Every case defined by the suite MUST appear exactly once, so `cases.length` equa
 | `timed_out` | Execution exceeded its time limit |
 | `flaky` | Executed several times, with different outcomes |
 | `not_tested` | Not executed. `not_tested_reason` is REQUIRED, and `assertions` MUST be empty |
+| `needs_human_review` | Executed, the producer did not fail the case, and at least one assertion is `needs_human_review`. A qualified human must decide before the case counts as passed (SEM-009) |
 
 `critical` is true when the case carries any critical assertion or its suite designates it
 critical.
@@ -62,7 +63,11 @@ Each assertion records:
   - `golden`: comparison with a reference output.
   - `process`: an external program decided.
   - `llm_judge`: a language model decided.
-- `outcome`: `pass`, `fail`, `error`, or `not_evaluated`.
+- `outcome`: `pass`, `fail`, `error`, `not_evaluated`, or `needs_human_review`.
+  - `needs_human_review`: no check or judge decided the assertion, and a qualified human must.
+    It never counts as a pass. A case the producer would otherwise report as `passed` has status
+    `needs_human_review` instead.
+  - `not_evaluated` remains valid for producers that record the assertion without asking for review.
 - `score`, `weight`, `critical`: optional.
 
 When a judge falls back to a deterministic check for a rubric item, the producer MUST report that
@@ -76,6 +81,7 @@ item's `evaluator_class` as `deterministic`.
 | `judge_only_assertion` | A critical case has assertions and every one is `llm_judge`. The case id is listed in `cases` (SEM-004) |
 | `mock_execution` | `execution.mode = mock` (SEM-005) |
 | `partial_suite` | `summary.not_tested > 0` (SEM-006) |
+| `needs_human_review` | `summary.needs_human_review > 0`. Every such case id is listed in `cases` (SEM-010) |
 
 Producers MAY add other limitations using `x-` codes. Every limitation carries a human-readable
 `detail` and MAY list the `cases` it applies to.
@@ -101,10 +107,12 @@ Verifiers MUST check these rules in addition to the schema. Rule ids appear in v
 | Rule | Check |
 |---|---|
 | SEM-001 (INV-1) | `summary.total = cases.length = test_suite.case_count`, and each status count equals the number of cases with that status |
-| SEM-002 (INV-2) | `summary.critical_failures` equals the number of critical cases whose status is `failed`, `error`, `timed_out`, or `flaky` |
+| SEM-002 (INV-2) | `summary.critical_failures` equals the number of critical cases whose status is `failed`, `error`, `timed_out`, or `flaky`. A `needs_human_review` case is not a failure |
 | SEM-003 (INV-3) | See section 3.4 |
 | SEM-004 (INV-4) | See section 3.4 |
 | SEM-005 | See section 3.4 |
 | SEM-006 (INV-1) | See section 3.4 |
 | SEM-007 (INV-4) | If any assertion is `llm_judge`, `configuration.judge` is present |
 | SEM-008 | Case ids are unique |
+| SEM-009 (INV-1) | A `passed` case has no `needs_human_review` assertion. A `needs_human_review` case has at least one |
+| SEM-010 (INV-1) | See section 3.4 |
