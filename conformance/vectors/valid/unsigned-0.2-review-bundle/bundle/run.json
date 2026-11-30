@@ -1,0 +1,124 @@
+{
+  "id": "example-review-demo-mock",
+  "schema_version": 1,
+  "started_at": "2026-11-30T00:03:38.274428Z",
+  "finished_at": "2026-11-30T00:03:38.327122Z",
+  "command": "eval",
+  "agentcarousel_version": "0.14.0",
+  "config_hash": "76136f2a65ff96ea266cb6ce8b7fb68abd8aac8dd38d6e218f7a172a41f8b245",
+  "cases": [
+    {
+      "case_id": "review-demo/greeting",
+      "status": "passed",
+      "trace": {
+        "steps": [],
+        "final_output": "Hello, Sam! How can I help today?"
+      },
+      "metrics": {
+        "total_latency_ms": 0,
+        "runs_attempted": 1,
+        "runs_succeeded": 1,
+        "error_rate": 0.0,
+        "consistency_score": 1.0
+      },
+      "eval_scores": {
+        "evaluator": "rules",
+        "rubric_scores": [
+          {
+            "rubric_id": "uses-name",
+            "score": 1.0,
+            "weight": 1.0,
+            "source": "deterministic"
+          }
+        ],
+        "effectiveness_score": 1.0,
+        "passed": true
+      },
+      "input": [
+        {
+          "role": "user",
+          "content": "Hello, I'm Sam."
+        }
+      ]
+    },
+    {
+      "case_id": "review-demo/summary-tone",
+      "status": "needs_human_review",
+      "error": "needs human review: tone-appropriate",
+      "trace": {
+        "steps": [],
+        "final_output": "The delivery arrived late, and the box was crushed."
+      },
+      "metrics": {
+        "total_latency_ms": 0,
+        "runs_attempted": 1,
+        "runs_succeeded": 0,
+        "error_rate": 1.0,
+        "consistency_score": 1.0
+      },
+      "eval_scores": {
+        "evaluator": "rules",
+        "rubric_scores": [
+          {
+            "rubric_id": "mentions-both-issues",
+            "score": 1.0,
+            "weight": 0.5,
+            "source": "deterministic"
+          },
+          {
+            "rubric_id": "tone-appropriate",
+            "score": 0.0,
+            "weight": 0.5,
+            "rationale": "needs human review: no automated check or judge score decided this item",
+            "source": "needs_human_review"
+          }
+        ],
+        "effectiveness_score": 1.0,
+        "passed": true
+      },
+      "input": [
+        {
+          "role": "user",
+          "content": "Summarize: the delivery was late and the box was crushed."
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "total": 2,
+    "passed": 1,
+    "failed": 0,
+    "needs_human_review": 1,
+    "pass_rate": 0.5,
+    "mean_latency_ms": 0.0,
+    "mean_effectiveness_score": 1.0,
+    "overall_status": "fail",
+    "latency_p50_ms": 0.0,
+    "latency_p95_ms": 0.0,
+    "latency_p99_ms": 0.0,
+    "generator_model": "claude-3-5-sonnet",
+    "command_line": "agc eval fixtures/review-demo/cases.yaml --execution-mode mock --run-id example-review-demo-mock"
+  },
+  "fixture_bundle_id": "example/review-demo",
+  "fixture_bundle_version": "1.0.0",
+  "skill_or_agent": "review-demo",
+  "runner_offline": true,
+  "runner_mock_only": true,
+  "subject": {
+    "agent": {
+      "id": "tag:example.com,2026:agent/review-demo",
+      "version": "1.0.0",
+      "owner": "Example Platform Team",
+      "framework": "none",
+      "risk_class": "low"
+    },
+    "generation_mode": "mock",
+    "fixture_files": [
+      {
+        "path": "fixtures/review-demo/cases.yaml",
+        "sha256": "sha256:506a9d9bfef56b7a02df9e95381d2ce02063ccbae3bdce64c9b525fa02468ad2"
+      }
+    ],
+    "suite_case_count": 2
+  }
+}

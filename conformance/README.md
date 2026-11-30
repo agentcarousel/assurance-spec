@@ -29,8 +29,8 @@ keeps the original signature to show that such forgery fails once a key is check
 
 | Implementation | Result |
 |---|---|
-| `conformance/verify.py` | 19/19 |
-| AgentCarousel CLI `agc verify` (0.10.1; also 0.9.1) | 19/19 results agree. The CLI reports rule ids for SCH/SEM/XDOC/BND-005 failures, and descriptive messages for integrity failures |
+| `conformance/verify.py` | 24/24 (19 for spec 0.1, 5 for 0.2) |
+| AgentCarousel CLI `agc verify` (0.14.0) | 24/24 results agree. 0.10.1 and 0.9.1 agree on the 19 spec 0.1 vectors. The CLI reports rule ids for SCH/SEM/XDOC/BND-005 failures, and descriptive messages for integrity failures |
 
 Both implementations are maintained by AgentCarousel, so their agreement is not yet
 *independent* evidence ([CHARTER §11](../CHARTER.md#11-roadmap-and-release-gates)). A verifier

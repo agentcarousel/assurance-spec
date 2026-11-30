@@ -1,0 +1,4 @@
+[
+  {"tool": "agent_response", "args_match": {"case_id": "review-demo/greeting"}, "response": "Hello, Sam! How can I help today?"},
+  {"tool": "agent_response", "args_match": {"case_id": "review-demo/summary-tone"}, "response": "The delivery arrived late, and the box was crushed."}
+]

@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+### Added (0.2.0, proposed in [RFC 0001](rfcs/0001-needs-human-review.md))
+- **`needs_human_review`** as an assertion `outcome` and a case `status`, with a REQUIRED
+  `summary.needs_human_review` count and a registered `needs_human_review` limitation.
+- **SEM-009** (case status agrees with its assertions) and **SEM-010** (the limitation lists every
+  held case).
+- `schemas/0.2/` and `predicateType` `https://agentcarousel.com/spec/predicates/agent-evaluation/v0.2`.
+  Verifiers select schemas by the declared version; `conformance/verify.py` implements 0.1 and 0.2.
+- Conformance vectors for 0.2.
+
+### Changed
+- The 14-day comment period was not observed before the reference implementation adopted RFC 0001.
+  The RFC stays open for comment until 2026-12-13.
+
 ### Changed
 - Removed an incorrect statement from CHARTER.md §7: it said AgentCarousel had submitted public
   comments on NIST AI 200-2. No comment was submitted on behalf of AgentCarousel.

@@ -1,5 +1,19 @@
 # Examples
 
+## `mock-bundle-0.2/`: a spec 0.2 bundle with a case held for human review
+
+A real bundle produced by AgentCarousel CLI 0.14.0 from [`source/fixtures/review-demo`](source/fixtures/review-demo/cases.yaml),
+in a mock run where every reply comes from [`source/mocks/review-demo.json`](source/mocks/review-demo.json):
+
+- `review-demo/greeting` passes its one deterministic check.
+- `review-demo/summary-tone` passes its check, but its `tone-appropriate` item has no check, so
+  the item is `needs_human_review` and the case is held with status `needs_human_review`. The
+  summary counts it in `needs_human_review`, and a `needs_human_review` limitation names it.
+
+`mock-bundle-0.2.pub` is a throwaway key; its secret key was not kept. To regenerate, run the
+commands below with `review-demo` in place of `weather-demo`, no `--filter-tags`, run id
+`example-review-demo-mock`, and target `../mock-bundle-0.2`.
+
 ## `mock-bundle/`: a signed evidence bundle from a mock run
 
 This is a real bundle produced by the reference CLI. It is a **mock** run: no model was

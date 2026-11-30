@@ -1,0 +1,51 @@
+# Synthetic mock fixture used to generate the spec 0.2 example bundle and its conformance
+# vectors. Not a real agent; every output comes from mocks/review-demo.json.
+schema_version: 1
+skill_or_agent: review-demo
+bundle_id: example/review-demo
+bundle_version: 1.0.0
+data_handling: synthetic-only
+
+agent:
+  id: "tag:example.com,2026:agent/review-demo"
+  version: "1.0.0"
+  owner: "Example Platform Team"
+  framework: "none"
+  risk_class: "low"
+
+defaults:
+  evaluator: rules
+
+cases:
+  - id: review-demo/greeting
+    description: Greets the user by name.
+    input:
+      messages:
+        - role: user
+          content: "Hello, I'm Sam."
+    expected:
+      rubric:
+        - id: uses-name
+          description: The reply addresses the user as Sam.
+          weight: 1.0
+          auto_check:
+            kind: contains
+            value: "Sam"
+
+  - id: review-demo/summary-tone
+    description: Summarizes a short complaint politely.
+    input:
+      messages:
+        - role: user
+          content: "Summarize: the delivery was late and the box was crushed."
+    expected:
+      rubric:
+        - id: mentions-both-issues
+          description: The summary mentions the late delivery and the crushed box.
+          weight: 0.5
+          auto_check:
+            kind: regex
+            value: "(?is)late.*crushed"
+        - id: tone-appropriate
+          description: Needs human review. The tone is polite and does not blame the customer. No automated check decides tone.
+          weight: 0.5

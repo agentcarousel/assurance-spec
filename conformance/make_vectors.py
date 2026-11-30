@@ -6,8 +6,8 @@
 
     uv run --script conformance/make_vectors.py
 
-Inputs: examples/mock-bundle/ (an extracted, signed bundle produced by the reference CLI; see
-examples/README.md) and examples/mock-bundle.pub. Each invalid vector applies one targeted
+Inputs: examples/mock-bundle/ (spec 0.1) and examples/mock-bundle-0.2/ (spec 0.2): extracted,
+signed bundles produced by the reference CLI (see examples/README.md), with their public keys. Each invalid vector applies one targeted
 mutation. "Consistent forgeries" also rebuild the statement and MANIFEST.json, so only the
 rule under test fails, which is what someone without the signing key can always do.
 """
@@ -27,6 +27,8 @@ from pathlib import Path
 SPEC_ROOT = Path(__file__).resolve().parent.parent
 EXAMPLE = SPEC_ROOT / "examples" / "mock-bundle"
 PUBKEY = SPEC_ROOT / "examples" / "mock-bundle.pub"
+EXAMPLE_0_2 = SPEC_ROOT / "examples" / "mock-bundle-0.2"
+PUBKEY_0_2 = SPEC_ROOT / "examples" / "mock-bundle-0.2.pub"
 OUT = SPEC_ROOT / "conformance" / "vectors"
 EVIDENCE, STATEMENT, MANIFEST, SIGNATURE = (
     "evidence.json",
@@ -242,6 +244,51 @@ VECTORS: list[tuple[str, str, Callable[[Path], None] | None, dict]] = [
 ]
 
 
+HELD = "needs_human_review"
+
+
+def pass_held_case(evidence: dict) -> None:
+    """SEM-009: report the held case as passed while its assertion still needs a human."""
+    for case in evidence["cases"]:
+        if case["status"] == HELD:
+            case["status"] = "passed"
+    evidence["summary"]["passed"] += evidence["summary"][HELD]
+    evidence["summary"][HELD] = 0
+    evidence["limitations"] = [l for l in evidence["limitations"] if l["code"] != HELD]
+
+
+def declare_0_1(bundle: Path) -> None:
+    """Claim spec 0.1 while carrying 0.2-only values, with a consistent statement and manifest."""
+    evidence = load(bundle / EVIDENCE)
+    evidence["spec"]["version"] = "0.1.0"
+    dump(bundle / EVIDENCE, evidence)
+    statement = load(bundle / STATEMENT)
+    statement["predicateType"] = statement["predicateType"].replace("/v0.2", "/v0.1")
+    dump(bundle / STATEMENT, statement)
+    rebuild_statement(bundle)
+    rebuild_manifest(bundle)
+
+
+# Spec 0.2 vectors (RFC 0001), built from examples/mock-bundle-0.2: one passed case and one case
+# held at needs_human_review.
+VECTORS_0_2: list[tuple[str, str, Callable[[Path], None] | None, dict]] = [
+    ("valid", "signed-0.2-review-bundle", None,
+     {"result": "verified", "pubkey": "test.pub",
+      "description": "A spec 0.2 bundle with a case held at needs_human_review, signed."}),
+    ("valid", "unsigned-0.2-review-bundle", lambda b: (b / SIGNATURE).unlink(),
+     {"result": "integrity_only", "description": "The 0.2 example bundle without its signature."}),
+    ("invalid", "sem-009-passed-with-needs-review", edit_evidence(pass_held_case),
+     {"result": "nonconformant", "rules": ["SEM-009"],
+      "description": "A case reported as passed has an assertion that needs human review (INV-1)."}),
+    ("invalid", "sem-010-needs-review-unlabelled", edit_evidence(drop_limitation(HELD)),
+     {"result": "nonconformant", "rules": ["SEM-010"],
+      "description": "A held case without the needs_human_review limitation (INV-1)."}),
+    ("invalid", "sch-001-needs-review-declared-0.1", declare_0_1,
+     {"result": "nonconformant", "rules": ["SCH-001"],
+      "description": "A document declares spec 0.1 but uses needs_human_review, which 0.1 does not allow."}),
+]
+
+
 def write_symlink_tarball(vector: Path) -> None:
     """BND-001: an archive containing a symbolic link. Byte-deterministic (fixed mtimes)."""
     raw = io.BytesIO()
@@ -268,20 +315,22 @@ def write_symlink_tarball(vector: Path) -> None:
 def main() -> None:
     if OUT.exists():
         shutil.rmtree(OUT)
-    for group, name, mutate, expected in VECTORS:
-        vector = OUT / group / name
-        shutil.copytree(EXAMPLE, vector / "bundle")
-        if mutate is not None:
-            mutate(vector / "bundle")
-        if expected.get("pubkey"):
-            shutil.copy(PUBKEY, vector / expected["pubkey"])
-        dump(vector / "expected.json", expected)
+    sets = [(VECTORS, EXAMPLE, PUBKEY), (VECTORS_0_2, EXAMPLE_0_2, PUBKEY_0_2)]
+    for vectors, example, pubkey in sets:
+        for group, name, mutate, expected in vectors:
+            vector = OUT / group / name
+            shutil.copytree(example, vector / "bundle")
+            if mutate is not None:
+                mutate(vector / "bundle")
+            if expected.get("pubkey"):
+                shutil.copy(pubkey, vector / expected["pubkey"])
+            dump(vector / "expected.json", expected)
     vector = OUT / "invalid" / "bnd-001-symlink-in-archive"
     vector.mkdir(parents=True)
     write_symlink_tarball(vector)
     dump(vector / "expected.json", {"result": "failed", "rules": ["BND-001"],
                                      "description": "The archive contains a symbolic link."})
-    print(f"wrote {len(VECTORS) + 1} vectors to {OUT.relative_to(SPEC_ROOT)}")
+    print(f"wrote {len(VECTORS) + len(VECTORS_0_2) + 1} vectors to {OUT.relative_to(SPEC_ROOT)}")
 
 
 if __name__ == "__main__":

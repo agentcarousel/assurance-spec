@@ -1,7 +1,7 @@
 # 1. Agent and configuration identity
 
-Schema: [`agent.schema.json`](../schemas/0.1/agent.schema.json). The configuration is defined
-under `$defs/configuration` in [`evidence.schema.json`](../schemas/0.1/evidence.schema.json).
+Schema: [`agent.schema.json`](../schemas/0.2/agent.schema.json). The configuration is defined
+under `$defs/configuration` in [`evidence.schema.json`](../schemas/0.2/evidence.schema.json).
 
 ## 1.1 Three identities
 

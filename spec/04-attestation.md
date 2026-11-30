@@ -6,9 +6,9 @@ A bundle is a `.tar.gz` with exactly one top-level directory. That directory MUS
 
 | File | Schema | Notes |
 |---|---|---|
-| `MANIFEST.json` | [`evidence-manifest.schema.json`](../schemas/0.1/evidence-manifest.schema.json) | Lists **every** other file except its own signature |
-| `evidence.json` | [`evidence.schema.json`](../schemas/0.1/evidence.schema.json) | Section 3 |
-| `attestation.intoto.json` | [`agent-evaluation-statement.schema.json`](../schemas/0.1/agent-evaluation-statement.schema.json) | Section 4.2 |
+| `MANIFEST.json` | [`evidence-manifest.schema.json`](../schemas/0.2/evidence-manifest.schema.json) | Lists **every** other file except its own signature |
+| `evidence.json` | [`evidence.schema.json`](../schemas/0.2/evidence.schema.json) | Section 3 |
+| `attestation.intoto.json` | [`agent-evaluation-statement.schema.json`](../schemas/0.2/agent-evaluation-statement.schema.json) | Section 4.2 |
 
 It MAY contain:
 
@@ -23,7 +23,7 @@ Files that are not standard are informative. Their presence does not change the 
 
 `attestation.intoto.json` is an [in-toto](https://in-toto.io/) Statement v1:
 
-- `predicateType`: `https://agentcarousel.com/spec/predicates/agent-evaluation/v0.1`
+- `predicateType`: `https://agentcarousel.com/spec/predicates/agent-evaluation/v0.2`
 - `subject`: the **tested artifacts**, following [in-toto](https://in-toto.io/)'s guidance for test results ("the source
   artifacts tested"):
   - one subject per `configuration.test_suite.files[*]`, named by its `path`
@@ -48,7 +48,7 @@ described in [08-interop.md](08-interop.md).
 
 ## 4.3 Signatures
 
-v0.1 defines one signature mechanism: a [minisign] detached signature over the exact bytes of
+This version defines one signature mechanism: a [minisign] detached signature over the exact bytes of
 `MANIFEST.json`, stored as `MANIFEST.json.minisig`.
 
 - Both the legacy (`Ed`) and prehashed (`ED`) minisign algorithms are allowed.
