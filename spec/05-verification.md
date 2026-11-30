@@ -1,9 +1,8 @@
 # 5. Verification procedure
 
 A verifier needs only the bundle, the schemas for the version the bundle declares (for example
-[`schemas/0.2/`](../schemas/0.2/)), and,
-optionally, a public key it already trusts. It MUST NOT use the network (INV-6). Each step names
-the rule id reported on failure.
+[`schemas/0.2/`](../schemas/0.2/)), and optionally a public key it already trusts. It MUST NOT use
+the network (INV-6). Each step names the rule id to report when it fails.
 
 1. **Unpack safely (BND-001).** Reject the bundle if it has more than one top-level directory, any
    absolute path, any `.` or `..` path segment, a symbolic or hard link, a device file, or a path
@@ -19,10 +18,11 @@ the rule id reported on failure.
    and listed.
 7. **Schemas (SCH-001).** Validate `evidence.json` and `attestation.intoto.json` against the
    schemas of the version they declare (`spec.version` and the `predicateType` suffix), resolving
-   `$ref`s locally only. A verifier that implements several versions selects the schemas by that
-   declaration and MUST reject a version it does not implement. This specification defines 0.1 and
-   0.2; a 0.1 document cannot carry `needs_human_review`, because the 0.1 schemas do not allow it.
-8. **Semantics (SEM-001 … SEM-008).** Apply the rules in [03-evidence.md §3.6](03-evidence.md#36-semantic-rules).
+   `$ref`s locally only. A verifier picks the schemas by that declaration and MUST reject a version
+   it doesn't implement. Version 0.1 is deprecated: a verifier MAY still check 0.1 bundles and
+   SHOULD say in its output that the version is deprecated. A 0.1 document can't carry
+   `needs_human_review`, because the 0.1 schemas don't allow it.
+8. **Semantics (SEM-001 … SEM-010).** Apply the rules in [03-evidence.md §3.6](03-evidence.md#36-semantic-rules).
 9. **Cross-document consistency (XDOC-001 … XDOC-003).**
    - XDOC-001: `predicate.evidence_documents` contains `evidence.json`, and every listed digest
      equals the file's actual digest.
@@ -40,7 +40,6 @@ the rule id reported on failure.
 | `nonconformant` | Steps 1–5 pass, but a schema, semantic, or cross-document rule fails |
 | `failed` | Any of steps 1–5 fails |
 
-`verified` means the bundle is intact, comes from the key holder, and is internally honest under
-this specification. It says nothing about whether the agent is safe, and nothing about whether the
-evaluation design was adequate. Those are questions for assurance profiles and determinations
-([07-trust-profiles.md](07-trust-profiles.md)).
+`verified` means the bundle is intact, was signed by the key holder, and follows this spec's
+honesty rules. It doesn't mean the agent is safe or that the tests were good enough. Those are
+questions for profiles and reviewers ([section 7](07-trust-profiles.md)).

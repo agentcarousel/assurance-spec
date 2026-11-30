@@ -6,7 +6,7 @@ A bundle is a `.tar.gz` with exactly one top-level directory. That directory MUS
 
 | File | Schema | Notes |
 |---|---|---|
-| `MANIFEST.json` | [`evidence-manifest.schema.json`](../schemas/0.2/evidence-manifest.schema.json) | Lists **every** other file except its own signature |
+| `MANIFEST.json` | [`evidence-manifest.schema.json`](../schemas/0.2/evidence-manifest.schema.json) | Lists every other file except its own signature |
 | `evidence.json` | [`evidence.schema.json`](../schemas/0.2/evidence.schema.json) | Section 3 |
 | `attestation.intoto.json` | [`agent-evaluation-statement.schema.json`](../schemas/0.2/agent-evaluation-statement.schema.json) | Section 4.2 |
 
@@ -16,16 +16,15 @@ It MAY contain:
 - Any other files listed in the manifest, such as producer-native run records, reports, or OSCAL
   Assessment Results.
 
-Files that are not standard are informative. Their presence does not change the meaning of
-`evidence.json`.
+Other files are informative. They don't change what `evidence.json` means.
 
 ## 4.2 In-toto statement
 
-`attestation.intoto.json` is an [in-toto](https://in-toto.io/) Statement v1:
+`attestation.intoto.json` is an [in-toto](https://in-toto.io/) Statement v1. It names the tested files and carries
+the test result as its predicate:
 
 - `predicateType`: `https://agentcarousel.com/spec/predicates/agent-evaluation/v0.2`
-- `subject`: the **tested artifacts**, following [in-toto](https://in-toto.io/)'s guidance for test results ("the source
-  artifacts tested"):
+- `subject`: the tested files, as in-toto recommends for test results:
   - one subject per `configuration.test_suite.files[*]`, named by its `path`
   - one subject for `configuration.system_prompt`, when present, named by its `path` or
     `system-prompt`
@@ -36,30 +35,29 @@ Files that are not standard are informative. Their presence does not change the 
     `evidence.json`
   - `evidence_documents`: the digests of `evidence.json` and, optionally, other evidence documents
 
-**No circular digests.** The predicate MUST NOT contain the digest of `MANIFEST.json`, because the
-manifest lists the statement. Integrity flows one way:
+The predicate MUST NOT contain the digest of `MANIFEST.json`, because the manifest already lists the
+statement and the digests would go in a circle. Each file vouches for the next:
 
 ```
 signature → MANIFEST.json → attestation.intoto.json → evidence.json → tested artifacts
 ```
 
-Consumers that only understand [in-toto](https://in-toto.io/)'s generic `test-result/v0.1` predicate can map this one as
-described in [08-interop.md](08-interop.md).
+Consumers that only understand in-toto's generic `test-result/v0.1` predicate can map this one as
+described in [section 8.2](08-interop.md).
 
 ## 4.3 Signatures
 
-This version defines one signature mechanism: a [minisign] detached signature over the exact bytes of
-`MANIFEST.json`, stored as `MANIFEST.json.minisig`.
+This version defines one kind of signature: a [minisign] signature over the exact bytes of
+`MANIFEST.json`, stored next to it as `MANIFEST.json.minisig`.
 
 - Both the legacy (`Ed`) and prehashed (`ED`) minisign algorithms are allowed.
-- The signature covers the statement and the evidence through the digest chain above.
+- Through the chain above, the signature covers the statement and the evidence.
 
-A bundle without a signature can be checked for integrity only. Signing keys belong to the
-producer. Verifiers obtain public keys through their own trust policy, never by fetching them from
-a URL inside the bundle.
+Without a signature, a bundle can only be checked for integrity. Signing keys belong to the
+producer. Verifiers get public keys through their own trust policy, never from a URL in the bundle.
 
-**Planned for 0.2 (RFC):** a DSSE envelope around the statement, signed with Ed25519 or
-ECDSA-P256 keys or with Sigstore keyless signing. With it, standard [in-toto](https://in-toto.io/) tooling can verify the
+Planned for 0.3, through an RFC: a DSSE envelope around the statement, signed with Ed25519 or
+ECDSA-P256 keys or with Sigstore keyless signing, so standard in-toto tools can verify the
 statement on its own.
 
 [minisign]: https://jedisct1.github.io/minisign/

@@ -1,37 +1,39 @@
 # Conformance kit
 
-| File | Purpose |
+| File | What it is |
 |---|---|
-| [`verify.py`](verify.py) | An independent verifier for [spec/05-verification.md](../spec/05-verification.md). It is written separately from the reference CLI, uses only the spec text and schemas, and needs no network. |
-| [`vectors/`](vectors/) | Valid and invalid bundles. Each `expected.json` gives the result and the rule ids a verifier must report. |
-| [`make_vectors.py`](make_vectors.py) | Regenerates `vectors/` from [`examples/mock-bundle`](../examples/). |
+| [`verify.py`](verify.py) | A verifier for [spec/05](../spec/05-verification.md), written separately from the AgentCarousel CLI from the spec text and schemas alone. It needs no network. |
+| [`vectors/0.2/`](vectors/0.2/) | Test bundles for version 0.2. Each `expected.json` gives the result and the rule ids a verifier must report. |
+| [`vectors/0.1-deprecated/`](vectors/0.1-deprecated/) | The frozen 0.1 tests, for verifiers that still check 0.1. They may be removed in 0.3. |
+| [`make_vectors.py`](make_vectors.py) | Rebuilds `vectors/0.2/` from the bundles in [`examples/`](../examples/). |
 
 ```bash
 uv run --script conformance/verify.py BUNDLE.tar.gz --minisign-pubkey KEY.pub
 uv run --script conformance/verify.py --vectors conformance/vectors
 ```
 
-## How the vectors are built
+## How the tests are built
 
-Each invalid vector applies **one** mutation to the signed example bundle. When a rule
-concerns the content of the documents (SCH, SEM, XDOC), the generator also rebuilds the
-in-toto statement and `MANIFEST.json` to match the mutation, and drops the signature. That
-reproduces what a producer, or a forger without the signing key, can always do. Those vectors
-therefore pass integrity and fail only on the rule under test. `sig-001-forged-after-signing`
-keeps the original signature to show that such forgery fails once a key is checked.
+Each invalid test changes one thing in a signed example bundle. When the rule is about what the
+documents say (SCH, SEM, XDOC), the generator also rebuilds the in-toto statement and
+`MANIFEST.json` to match and drops the signature, as anyone without the signing key could. Those
+bundles pass the integrity checks and fail only on the rule being tested.
+`sig-001-forged-after-signing` keeps the original signature, to show that this kind of forgery fails
+once a key is checked.
 
-| Rule family | Result | Meaning |
+| Rules | Result | Meaning |
 |---|---|---|
-| BND-001…004, SIG-001 | `failed` | The bundle cannot be trusted at all |
-| BND-005, SCH-001, SEM-*, XDOC-* | `nonconformant` | The bundle is intact, but its documents break the spec |
+| BND-001…004, SIG-001 | `failed` | The bundle can't be trusted at all |
+| BND-005, SCH-001, SEM-*, XDOC-* | `nonconformant` | The bundle is intact, but what it says breaks the spec |
 
-## Implementations checked against these vectors
+## Results
 
-| Implementation | Result |
-|---|---|
-| `conformance/verify.py` | 24/24 (19 for spec 0.1, 5 for 0.2) |
-| AgentCarousel CLI `agc verify` (0.14.0) | 24/24 results agree. 0.10.1 and 0.9.1 agree on the 19 spec 0.1 vectors. The CLI reports rule ids for SCH/SEM/XDOC/BND-005 failures, and descriptive messages for integrity failures |
+| Implementation | 0.2 (24 tests) | 0.1, deprecated (19 tests) |
+|---|---|---|
+| `conformance/verify.py` | All pass | All pass, and it reports 0.1 as deprecated |
+| AgentCarousel CLI `agc verify` 0.14.0 | Same result as `verify.py` on every test | Same result on every test |
 
-Both implementations are maintained by AgentCarousel, so their agreement is not yet
-*independent* evidence ([CHARTER §11](../CHARTER.md#11-roadmap-and-release-gates)). A verifier
-written by another party is the most valuable contribution this project can receive.
+The CLI reports rule ids for SCH, SEM, XDOC and BND-005 failures, and plain messages for integrity
+failures. AgentCarousel maintains both tools, so their agreement isn't independent evidence yet
+([CHARTER §11](../CHARTER.md#11-roadmap)). A verifier written by someone else is the most useful
+contribution this project can get.

@@ -2,24 +2,38 @@
 
 ## [Unreleased]
 
-### Added (0.2.0, proposed in [RFC 0001](rfcs/0001-needs-human-review.md))
-- **`needs_human_review`** as an assertion `outcome` and a case `status`, with a REQUIRED
-  `summary.needs_human_review` count and a registered `needs_human_review` limitation.
-- **SEM-009** (case status agrees with its assertions) and **SEM-010** (the limitation lists every
+## [0.2.0] — 2026-11-29 (draft)
+
+### Added
+- `needs_human_review` ([RFC 0001](rfcs/0001-needs-human-review.md)): an assertion outcome and a
+  case status for checks a person still has to decide. A held case never counts as passed.
+  `summary.needs_human_review` is required, and a `needs_human_review` limitation lists the held
+  cases.
+- Rules SEM-009 (a case's status agrees with its assertions) and SEM-010 (the limitation lists every
   held case).
 - `schemas/0.2/` and `predicateType` `https://agentcarousel.com/spec/predicates/agent-evaluation/v0.2`.
-  Verifiers select schemas by the declared version; `conformance/verify.py` implements 0.1 and 0.2.
-- Conformance vectors for 0.2.
+  Verifiers pick schemas by the version a bundle declares.
+- A full set of 0.2 conformance tests in `conformance/vectors/0.2/`, built from two new example
+  bundles made with AgentCarousel CLI 0.14.0: `examples/mock-bundle` (a critical failure, an untested
+  case, synthesized tool calls) and `examples/review-bundle` (a held case).
+- A glossary in spec/00.
+
+### Deprecated
+- Version 0.1. Producers must write 0.2. Verifiers may still check 0.1 and should say it is
+  deprecated; `verify.py` now does. The 0.1 schemas stay published and frozen. The 0.1 tests moved
+  to `conformance/vectors/0.1-deprecated/`, and the 0.1 example bundle was removed (it is in the
+  v0.1.0 tag).
 
 ### Changed
-- The 14-day comment period was not observed before the reference implementation adopted RFC 0001.
-  The RFC stays open for comment until 2026-12-13.
-
-### Changed
-- Removed an incorrect statement from CHARTER.md §7: it said AgentCarousel had submitted public
-  comments on NIST AI 200-2. No comment was submitted on behalf of AgentCarousel.
-- CHARTER.md §6 now lists the reference implementation's OSCAL Assessment Results as not aligned
-  with [spec/08 §8.3](spec/08-interop.md#83-oscal-assessment-results).
+- RFC 0001 was adopted, and 0.2.0 released, before its 14-day comment period ended. Comments are
+  still open until 2026-12-13 and will be answered in the RFC. A change they require will ship in a
+  later release.
+- The CHARTER roadmap gate for 0.2 (profiles, a test-suite format, DSSE signing, observed tool
+  calls) now applies to 0.3.
+- The CHARTER and README were rewritten in plainer language. Product history was removed, and the
+  CHARTER's reference implementation section now lists only what the CLI doesn't do yet.
+- spec/08 §8.2 lists `needs_human_review` cases under `WARNED` when mapping to in-toto
+  `test-result`.
 
 ## [0.1.0] — 2026-11-22 (draft)
 

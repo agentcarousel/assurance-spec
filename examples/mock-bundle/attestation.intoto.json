@@ -39,14 +39,14 @@
         "version": "1.0.0"
       }
     },
-    "evaluated_at": "2026-11-19T18:32:57.347Z",
+    "evaluated_at": "2026-11-30T04:51:14.653Z",
     "evidence_documents": [
       {
-        "digest": "sha256:2dd80c7978ca4967f2b6924a72dd2b4002315bc48f9f7bef22c8398b885706f0",
+        "digest": "sha256:5a723b0c35b461bdf9b942642dc4a0d083f3fcf51c5ea3048117b4973921d5b3",
         "path": "evidence.json"
       },
       {
-        "digest": "sha256:ad106da49a055690580a709847337a10012b32f0cdcf46acc37b2b49f0b4253e",
+        "digest": "sha256:13bb415ac5ee741d673632597b6c073161daf1192d42e77dd25a791b44c16aad",
         "path": "run.json"
       }
     ],
@@ -73,7 +73,7 @@
     "producer": {
       "name": "agentcarousel",
       "uri": "https://github.com/agentcarousel/agentcarousel",
-      "version": "0.9.1"
+      "version": "0.14.0"
     },
     "run_id": "example-weather-demo-mock",
     "summary": {
@@ -81,13 +81,14 @@
       "error": 0,
       "failed": 1,
       "flaky": 0,
+      "needs_human_review": 0,
       "not_tested": 1,
       "passed": 1,
       "timed_out": 0,
       "total": 3
     }
   },
-  "predicateType": "https://agentcarousel.com/spec/predicates/agent-evaluation/v0.1",
+  "predicateType": "https://agentcarousel.com/spec/predicates/agent-evaluation/v0.2",
   "subject": [
     {
       "digest": {

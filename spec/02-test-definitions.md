@@ -1,26 +1,25 @@
-# 2. Test definitions (informative in v0.1)
+# 2. Test suites (informative)
 
-v0.1 does **not** define a normative test-definition format. Evidence refers to a test suite by
-`test_suite.id`, `version`, `case_count`, and the digest of every file in the suite. A verifier that
-holds the suite files can confirm that the evidence was produced from them.
+This version doesn't define a format for test suites. Evidence names a suite by `test_suite.id`,
+`version` and `case_count`, plus the digest of every file in it. A verifier that has the suite
+files can confirm the evidence came from them.
 
-Two existing formats are expected to feed the normative definition, which will be developed
-through the RFC process:
+A test-suite format is planned for 0.3, through an RFC. Two existing formats will feed it:
 
-- **AgentCarousel fixtures.** A YAML format with cases, input messages, expected outputs
+- AgentCarousel fixtures: a YAML format with cases, input messages, expected outputs
   (`contains`, `regex`, `json_path`, `golden_diff`, and similar), expected tool sequences with
   `strict`, `subsequence`, or `unordered` ordering, and weighted rubrics with optional
   deterministic `auto_check`s and `critical` items. The schema is published in the AgentCarousel
   repository.
-- **TEVV-Athlon assessment plans** (NIST AI 200-2). These organize evaluation as goals → metrology
+- TEVV-Athlon assessment plans, from the NIST AI 200-2 draft. These organize testing as goals → metrology
   blocks → events. A test suite implements events. A plan maps to an OSCAL Assessment Plan.
 
-Requirements the normative format is expected to meet. These are input to the RFC, not
-constraints on v0.1 producers:
+What the format should be able to do. These are inputs to the RFC, not requirements on producers
+today:
 
 1. Deterministic assertions can express every security-critical expectation without an LLM judge.
 2. Prohibited tool calls and authorization boundaries are expressed directly, not only as
    negative output matches.
 3. Each case can be marked critical.
-4. Expected tool behavior is checked against **observed** tool calls (INV-3).
+4. Expected tool behavior is checked against observed tool calls (INV-3).
 5. Human-approval requirements and failure or recovery behavior can be expressed.

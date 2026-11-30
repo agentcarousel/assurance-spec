@@ -2,14 +2,16 @@
 # requires-python = ">=3.11"
 # dependencies = []
 # ///
-"""Regenerate conformance/vectors from the signed example bundle.
+"""Regenerate conformance/vectors/0.2 from the two signed example bundles.
 
     uv run --script conformance/make_vectors.py
 
-Inputs: examples/mock-bundle/ (spec 0.1) and examples/mock-bundle-0.2/ (spec 0.2): extracted,
-signed bundles produced by the reference CLI (see examples/README.md), with their public keys. Each invalid vector applies one targeted
-mutation. "Consistent forgeries" also rebuild the statement and MANIFEST.json, so only the
-rule under test fails, which is what someone without the signing key can always do.
+Inputs are examples/mock-bundle/ and examples/review-bundle/, both spec 0.2 and both made by the
+reference CLI (see examples/README.md). Each invalid vector changes one thing. Most also rebuild
+the statement and MANIFEST.json, as anyone without the signing key could, so that only the rule
+under test fails.
+
+The 0.1 vectors in conformance/vectors/0.1-deprecated/ are frozen and not regenerated.
 """
 
 from __future__ import annotations
@@ -27,9 +29,9 @@ from pathlib import Path
 SPEC_ROOT = Path(__file__).resolve().parent.parent
 EXAMPLE = SPEC_ROOT / "examples" / "mock-bundle"
 PUBKEY = SPEC_ROOT / "examples" / "mock-bundle.pub"
-EXAMPLE_0_2 = SPEC_ROOT / "examples" / "mock-bundle-0.2"
-PUBKEY_0_2 = SPEC_ROOT / "examples" / "mock-bundle-0.2.pub"
-OUT = SPEC_ROOT / "conformance" / "vectors"
+REVIEW = SPEC_ROOT / "examples" / "review-bundle"
+REVIEW_PUBKEY = SPEC_ROOT / "examples" / "review-bundle.pub"
+OUT = SPEC_ROOT / "conformance" / "vectors" / "0.2"
 EVIDENCE, STATEMENT, MANIFEST, SIGNATURE = (
     "evidence.json",
     "attestation.intoto.json",
@@ -269,14 +271,13 @@ def declare_0_1(bundle: Path) -> None:
     rebuild_manifest(bundle)
 
 
-# Spec 0.2 vectors (RFC 0001), built from examples/mock-bundle-0.2: one passed case and one case
-# held at needs_human_review.
-VECTORS_0_2: list[tuple[str, str, Callable[[Path], None] | None, dict]] = [
-    ("valid", "signed-0.2-review-bundle", None,
+# Built from examples/review-bundle: one passed case and one case held at needs_human_review.
+REVIEW_VECTORS: list[tuple[str, str, Callable[[Path], None] | None, dict]] = [
+    ("valid", "signed-review-bundle", None,
      {"result": "verified", "pubkey": "test.pub",
-      "description": "A spec 0.2 bundle with a case held at needs_human_review, signed."}),
-    ("valid", "unsigned-0.2-review-bundle", lambda b: (b / SIGNATURE).unlink(),
-     {"result": "integrity_only", "description": "The 0.2 example bundle without its signature."}),
+      "description": "A bundle with a case held at needs_human_review, signed."}),
+    ("valid", "unsigned-review-bundle", lambda b: (b / SIGNATURE).unlink(),
+     {"result": "integrity_only", "description": "The review bundle without its signature."}),
     ("invalid", "sem-009-passed-with-needs-review", edit_evidence(pass_held_case),
      {"result": "nonconformant", "rules": ["SEM-009"],
       "description": "A case reported as passed has an assertion that needs human review (INV-1)."}),
@@ -315,7 +316,7 @@ def write_symlink_tarball(vector: Path) -> None:
 def main() -> None:
     if OUT.exists():
         shutil.rmtree(OUT)
-    sets = [(VECTORS, EXAMPLE, PUBKEY), (VECTORS_0_2, EXAMPLE_0_2, PUBKEY_0_2)]
+    sets = [(VECTORS, EXAMPLE, PUBKEY), (REVIEW_VECTORS, REVIEW, REVIEW_PUBKEY)]
     for vectors, example, pubkey in sets:
         for group, name, mutate, expected in vectors:
             vector = OUT / group / name
@@ -330,7 +331,7 @@ def main() -> None:
     write_symlink_tarball(vector)
     dump(vector / "expected.json", {"result": "failed", "rules": ["BND-001"],
                                      "description": "The archive contains a symbolic link."})
-    print(f"wrote {len(VECTORS) + len(VECTORS_0_2) + 1} vectors to {OUT.relative_to(SPEC_ROOT)}")
+    print(f"wrote {len(VECTORS) + len(REVIEW_VECTORS) + 1} vectors to {OUT.relative_to(SPEC_ROOT)}")
 
 
 if __name__ == "__main__":

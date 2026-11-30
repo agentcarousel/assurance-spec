@@ -13,14 +13,14 @@
 
 | RFC | Status |
 |---|---|
-| [0001: `needs_human_review`](0001-needs-human-review.md) | Open for comment until 2026-12-13; adopted early by AgentCarousel CLI 0.14.0 |
+| [0001: `needs_human_review`](0001-needs-human-review.md) | In 0.2.0. Open for comment until 2026-12-13; changes from comments go in a later release |
 
-## Planned RFCs
+## Planned RFCs (0.3)
 
 | Topic | Notes |
 |---|---|
 | Assurance profiles and dimensions | Depends on observed tool calls. See spec/07 |
-| Normative portable test-definition format | Reconcile AgentCarousel fixtures and TEVV-Athlon. See spec/02 |
+| Test-suite format | Combine AgentCarousel fixtures and TEVV-Athlon plans. See spec/02 |
 | DSSE-native signing and key discovery | Ed25519, ECDSA-P256, and Sigstore keyless |
 
 Adopted without an RFC: the name **AgentCarousel Specification** and the identifier base

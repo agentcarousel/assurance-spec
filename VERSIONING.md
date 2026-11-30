@@ -1,16 +1,23 @@
-# Versioning and deprecation
+# Versioning
 
-- **Specification versions** follow Semantic Versioning. Before 1.0, a minor version (0.x) MAY
-  break compatibility, and the CHANGELOG lists every break.
-- **Schema identifiers** carry the minor version: `…/schemas/0.1/…`. A patch release (0.1.x) only
-  clarifies text or fixes schema bugs that no conformant document could have relied on.
-- **Documents declare their version**, for example `spec.version` in `evidence.json` or the
-  version suffix of an in-toto `predicateType`. Verifiers MUST reject major or minor versions they
-  do not implement, and MUST NOT guess.
-- **Deprecation:** after 1.0, a feature is marked deprecated for at least one minor release and six
-  months before it is removed.
-- **Identifier base:** `https://agentcarousel.com/spec/`. The provisional base
-  `https://assurance-spec.invalid/`, emitted only by AgentCarousel CLI 0.9.0, was retired before
-  0.1.0. Documents that use it are an unsupported draft: verifiers MUST NOT treat them as any
-  version of this specification. A producer re-creates conformant evidence by exporting the same
-  run again with a current implementation.
+- **Versions follow Semantic Versioning.** Before 1.0, a minor release (0.x) MAY break
+  compatibility, and the CHANGELOG lists every break.
+- **Schema identifiers carry the minor version**, for example `…/schemas/0.2/…`. A patch release
+  (0.2.x) only clarifies text or fixes schema bugs that no conformant document could have relied
+  on.
+- **Documents declare their version** in `spec.version` in `evidence.json` and in the suffix of the
+  in-toto `predicateType`. Verifiers MUST reject versions they don't implement, and MUST NOT guess.
+- **After 1.0**, a feature stays deprecated for at least one minor release and six months before it
+  is removed.
+
+## Deprecated versions
+
+| Version | Deprecated in | What it means |
+|---|---|---|
+| 0.1 | 0.2.0 | Producers MUST write 0.2. Verifiers MAY still check 0.1 bundles and SHOULD say the version is deprecated. The 0.1 schemas stay published at their identifiers and won't change. The conformance kit keeps its 0.1 tests in `conformance/vectors/0.1-deprecated/` and may drop them in 0.3. |
+
+To move a 0.1 bundle to 0.2, export the same run again with a producer that writes 0.2 (for the
+AgentCarousel CLI, version 0.14.0 or later).
+
+Documents that use `https://assurance-spec.invalid/`, a placeholder base used before 0.1.0, are not
+any version of this spec, and verifiers MUST reject them.

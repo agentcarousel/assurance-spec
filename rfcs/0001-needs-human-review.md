@@ -1,8 +1,8 @@
 # RFC 0001: `needs_human_review` assertion outcome and case status
 
-- **Status:** open for comment. Proposed together with release 0.2.0. The 14-day comment period
-  in [GOVERNANCE.md](../GOVERNANCE.md) was not observed before the reference implementation
-  adopted it (AgentCarousel CLI 0.14.0); comments are still welcome and will be answered here.
+- **Status:** open for comment, and already in release 0.2.0. It shipped, and AgentCarousel CLI
+  0.14.0 adopted it, before the 14-day comment period in [GOVERNANCE.md](../GOVERNANCE.md) ended.
+  Comments are still welcome and will be answered here.
 - **Author(s):** AgentCarousel
 - **Comment period:** 2026-11-29 to 2026-12-13
 - **Affects:** spec/03 §3.2, §3.3, §3.4, §3.6; spec/04 §4.2; spec/05 step 7; `schemas/0.2/`
@@ -38,7 +38,7 @@ worked around it with an `x-` limitation, which verifiers ignore.
 - **SEM-002** is unchanged in substance: a `needs_human_review` case is not a failure.
 - `not_evaluated` stays valid.
 
-## Honesty invariants
+## Honesty rules
 
 INV-1 (nothing untested is reported as passed) now covers assertions nobody decided, as well as
 cases nobody ran.
@@ -51,7 +51,9 @@ VERSIONING.md requires, and a 0.1 document cannot carry the new values.
 
 ## Conformance vectors
 
-- `valid/unsigned-0.2-needs-review-bundle`: a 0.2 bundle with a held case (`integrity_only`).
+All under `conformance/vectors/0.2/`:
+
+- `valid/signed-review-bundle` and `valid/unsigned-review-bundle`: a bundle with a held case.
 - `invalid/sem-009-passed-with-needs-review`: a `passed` case containing a `needs_human_review`
   assertion.
 - `invalid/sem-010-needs-review-unlabelled`: a held case without the limitation.

@@ -6,7 +6,7 @@
 #   "cryptography>=43",
 # ]
 # ///
-"""Independent verifier for agent assurance spec v0.1 and v0.2 evidence bundles.
+"""Independent verifier for AgentCarousel Specification 0.2 evidence bundles (and deprecated 0.1).
 
 Implements spec/05-verification.md without the AgentCarousel CLI or any network access.
 
@@ -38,6 +38,7 @@ from referencing import Registry, Resource
 SPEC_ROOT = Path(__file__).resolve().parent.parent
 SCHEMA_ROOT = SPEC_ROOT / "schemas"
 SUPPORTED_VERSIONS = ("0.1", "0.2")
+DEPRECATED_VERSIONS = ("0.1",)
 PREDICATE_PREFIX = "https://agentcarousel.com/spec/predicates/agent-evaluation/v"
 MANIFEST = "MANIFEST.json"
 SIGNATURE = "MANIFEST.json.minisig"
@@ -53,6 +54,7 @@ class Report:
     result: str = "integrity_only"
     signature: str = "absent"
     violations: list[tuple[str, str]] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)
 
     def add(self, rule: str, message: str) -> None:
         self.violations.append((rule, message))
@@ -395,6 +397,10 @@ def verify(bundle: Path, pubkey: Path | None, schema_sets: dict[str, Schemas]) -
                     version_schemas = schema_sets["0.1"]
                 else:
                     version_schemas = schema_sets[version]
+                    if version in DEPRECATED_VERSIONS:
+                        report.notes.append(
+                            f"spec {version} is deprecated; producers should emit 0.2 (VERSIONING.md)"
+                        )
                 for name, document in (
                     ("evidence.schema.json", evidence),
                     ("agent-evaluation-statement.schema.json", statement),
@@ -451,6 +457,7 @@ def main() -> int:
                     "result": report.result,
                     "signature": report.signature,
                     "violations": [{"rule": r, "message": m} for r, m in report.violations],
+                    "notes": report.notes,
                 },
                 indent=2,
             )
@@ -459,6 +466,8 @@ def main() -> int:
         print(report.result)
         for rule, message in report.violations:
             print(f"  {rule}: {message}")
+        for note in report.notes:
+            print(f"  note: {note}")
     return 0 if report.result in ("verified", "integrity_only") else 1
 
 

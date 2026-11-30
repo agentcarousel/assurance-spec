@@ -1,0 +1,11 @@
+{
+  "agentcarousel_version": "0.14.0",
+  "arch": "x86_64",
+  "fixture_bundle_id": "example/weather-demo",
+  "fixture_bundle_version": "1.0.0",
+  "git_sha": null,
+  "next_attestation_due": "2027-02-28T04:51:14.692331+00:00",
+  "os": "macos",
+  "rust_version": "unknown",
+  "timestamp_utc": "2026-11-30T04:51:14.692325+00:00"
+}
