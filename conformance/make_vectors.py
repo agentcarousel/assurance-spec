@@ -193,7 +193,8 @@ def resign_attempt(bundle: Path) -> None:
 
 VECTORS: list[tuple[str, str, Callable[[Path], None] | None, dict]] = [
     ("valid", "signed-mock-bundle", None,
-     {"result": "verified", "pubkey": "test.pub", "description": "The example bundle, signed."}),
+     {"result": "integrity_only", "pubkey": "test.pub",
+      "description": "The example bundle, signed. Ed25519 is integrity-only (RFC 0002)."}),
     ("valid", "unsigned-mock-bundle", lambda b: (b / SIGNATURE).unlink(),
      {"result": "integrity_only", "description": "The example bundle without its signature."}),
     ("invalid", "sem-001-not-tested-folded-into-passed", edit_evidence(fold_not_tested_in_summary),
@@ -274,8 +275,9 @@ def declare_0_1(bundle: Path) -> None:
 # Built from examples/review-bundle: one passed case and one case held at needs_human_review.
 REVIEW_VECTORS: list[tuple[str, str, Callable[[Path], None] | None, dict]] = [
     ("valid", "signed-review-bundle", None,
-     {"result": "verified", "pubkey": "test.pub",
-      "description": "A bundle with a case held at needs_human_review, signed."}),
+     {"result": "integrity_only", "pubkey": "test.pub",
+      "description": "A bundle with a case held at needs_human_review, signed. Ed25519 is "
+                     "integrity-only (RFC 0002)."}),
     ("valid", "unsigned-review-bundle", lambda b: (b / SIGNATURE).unlink(),
      {"result": "integrity_only", "description": "The review bundle without its signature."}),
     ("invalid", "sem-009-passed-with-needs-review", edit_evidence(pass_held_case),

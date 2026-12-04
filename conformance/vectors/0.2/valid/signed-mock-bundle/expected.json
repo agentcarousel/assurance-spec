@@ -1,5 +1,5 @@
 {
-  "description": "The example bundle, signed.",
+  "description": "The example bundle, signed. Ed25519 is integrity-only (RFC 0002).",
   "pubkey": "test.pub",
-  "result": "verified"
+  "result": "integrity_only"
 }
