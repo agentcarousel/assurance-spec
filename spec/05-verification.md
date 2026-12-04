@@ -12,8 +12,12 @@ the network (INV-6). Each step names the rule id to report when it fails.
    `MANIFEST.json.minisig`, MUST equal the set of manifest `path`s.
 4. **Integrity (BND-004).** Each file's SHA-256 MUST equal its manifest entry.
 5. **Signature (SIG-001).** If the verifier has a trusted key, `MANIFEST.json.minisig` MUST exist
-   and verify, including the global signature over the trusted comment. If the verifier has no key,
-   skip this step and do not report the result as authenticated.
+   and verify, including the global signature over the trusted comment. A signature that is
+   missing or doesn't verify fails this step. Since 0.2.1, a minisign (Ed25519) signature that
+   verifies counts as an integrity check only, pending post-quantum signatures
+   ([§4.3](04-attestation.md#43-signatures), [RFC 0002](../rfcs/0002-retire-ed25519.md)). The
+   verifier MUST NOT report `verified` on the strength of it, and SHOULD say why. If the
+   verifier has no key, skip this step and do not report the result as authenticated.
 6. **Required documents (BND-005).** `evidence.json` and `attestation.intoto.json` MUST be present
    and listed.
 7. **Schemas (SCH-001).** Validate `evidence.json` and `attestation.intoto.json` against the
@@ -35,8 +39,8 @@ the network (INV-6). Each step names the rule id to report when it fails.
 
 | Result | Condition |
 |---|---|
-| `verified` | All steps pass, and step 5 ran with a trusted key |
-| `integrity_only` | All steps pass, and step 5 was skipped |
+| `verified` | All steps pass, and step 5 ran with a trusted key and a signature algorithm this version trusts. 0.2.1 trusts none, so a 0.2 bundle can't reach `verified` until a 0.3 signature is added to it |
+| `integrity_only` | All steps pass, and step 5 was skipped or passed only with an Ed25519 (minisign) signature |
 | `nonconformant` | Steps 1–5 pass, but a schema, semantic, or cross-document rule fails |
 | `failed` | Any of steps 1–5 fails |
 

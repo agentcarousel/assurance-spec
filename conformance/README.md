@@ -19,7 +19,8 @@ documents say (SCH, SEM, XDOC), the generator also rebuilds the in-toto statemen
 `MANIFEST.json` to match and drops the signature, as anyone without the signing key could. Those
 bundles pass the integrity checks and fail only on the rule being tested.
 `sig-001-forged-after-signing` keeps the original signature, to show that this kind of forgery fails
-once a key is checked.
+once a key is checked. The signed valid vectors expect `integrity_only`, not `verified`: since
+0.2.1 a minisign (Ed25519) signature counts as an integrity check only ([RFC 0002](../rfcs/0002-retire-ed25519.md)).
 
 | Rules | Result | Meaning |
 |---|---|---|

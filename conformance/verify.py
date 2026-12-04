@@ -15,6 +15,9 @@ Implements spec/05-verification.md without the AgentCarousel CLI or any network 
 
 BUNDLE is a .tar.gz or an extracted bundle directory. Exit status: 0 for `verified` or
 `integrity_only`, 1 for `nonconformant` or `failed`, 2 for usage errors.
+
+Since spec 0.2.1 (RFC 0002) a minisign (Ed25519) signature that verifies is reported as
+`valid_untrusted` and never yields `verified`.
 """
 
 from __future__ import annotations
@@ -373,7 +376,13 @@ def verify(bundle: Path, pubkey: Path | None, schema_sets: dict[str, Schemas]) -
                     signature_path.read_text(),
                     pubkey.read_text(),
                 )
-                report.signature = "valid"
+                # RFC 0002: Ed25519 is integrity-only until 0.3. Still checked, so a mismatch fails.
+                report.signature = "valid_untrusted"
+                report.notes.append(
+                    "MANIFEST.json.minisig matches the key. AgentCarousel is moving to "
+                    "post-quantum signatures; until then Ed25519 counts as an integrity check "
+                    "only (spec 0.2.1, RFC 0002)"
+                )
             elif signature_path.is_file():
                 report.signature = "present_unverified"
         except Fatal as fatal:
@@ -413,8 +422,8 @@ def verify(bundle: Path, pubkey: Path | None, schema_sets: dict[str, Schemas]) -
 
     if report.violations:
         report.result = "nonconformant"
-    elif report.signature == "valid":
-        report.result = "verified"
+    # No signature algorithm in 0.2.1 yields `verified` (RFC 0002); the 0.3 post-quantum
+    # signature will set it here.
     return report
 
 

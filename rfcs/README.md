@@ -14,6 +14,7 @@
 | RFC | Status |
 |---|---|
 | [0001: `needs_human_review`](0001-needs-human-review.md) | In 0.2.0. Open for comment until 2026-12-13; changes from comments go in a later release |
+| [0002: Retire Ed25519 ahead of post-quantum signatures](0002-retire-ed25519.md) | Open for comment until 2026-12-18. Ships in 0.2.1 |
 
 ## Planned RFCs (0.3)
 
@@ -21,7 +22,7 @@
 |---|---|
 | Assurance profiles and dimensions | Depends on observed tool calls. See spec/07 |
 | Test-suite format | Combine AgentCarousel fixtures and TEVV-Athlon plans. See spec/02 |
-| DSSE-native signing and key discovery | Ed25519, ECDSA-P256, and Sigstore keyless |
+| Post-quantum signing and key discovery | A DSSE envelope over `MANIFEST.json` signed with ML-DSA-87, algorithm identifiers, key revocation. No Ed25519, ECDSA-P256 or Sigstore keyless (revisit Sigstore when its post-quantum instance ships) |
 
 Adopted without an RFC: the name **AgentCarousel Specification** and the identifier base
 `https://agentcarousel.com/spec/` (2026-11-19).

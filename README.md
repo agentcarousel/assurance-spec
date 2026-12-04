@@ -7,7 +7,7 @@ what was tested, which model, prompt and test files were used, how each check wa
 passed, what failed, and what was not tested. Anyone can then check the bundle on their own
 machine, with no network access and without the tool that wrote it.
 
-**Status:** version 0.2.0, a draft. Anything can still change before 1.0. Version 0.1 is
+**Status:** version 0.2.1, a draft. Anything can still change before 1.0. Version 0.1 is
 deprecated (see [VERSIONING.md](VERSIONING.md)).
 
 ## What a bundle contains

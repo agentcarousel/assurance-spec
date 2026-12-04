@@ -30,6 +30,11 @@ Producers hold their own signing keys. A registry or hosted service MUST NOT be 
 or vouch for producer keys. Key distribution and revocation are the relying party's trust policy.
 A future RFC may standardize how to find keys. Verification will never depend on it.
 
+Ed25519 is not post-quantum, so minisign signatures count as an integrity check only
+([RFC 0002](../rfcs/0002-retire-ed25519.md)). Bundles carry no trusted timestamp, so a relying
+party SHOULD treat every Ed25519-signed bundle, whatever its date, as integrity-only until it is
+signed again with a post-quantum key.
+
 ## 6.4 Threats this specification does not address
 
 - A dishonest producer. A producer can run a weak suite honestly, or fake a run. A signature shows
