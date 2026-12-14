@@ -4,7 +4,9 @@
   compatibility, and the CHANGELOG lists every break.
 - **Schema identifiers carry the minor version**, for example `…/schemas/0.2/…`. A patch release
   (0.2.x) only clarifies text or fixes schema bugs that no conformant document could have relied
-  on.
+  on. A patch release MAY also lower what a verifier reports for a security reason,
+  for example from `verified` to `integrity_only`, through an RFC. It never makes a conformant
+  document nonconformant.
 - **Documents declare their version** in `spec.version` in `evidence.json` and in the suffix of the
   in-toto `predicateType`. Verifiers MUST reject versions they don't implement, and MUST NOT guess.
 - **After 1.0**, a feature stays deprecated for at least one minor release and six months before it

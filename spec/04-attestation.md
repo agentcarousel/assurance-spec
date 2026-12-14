@@ -53,11 +53,17 @@ This version defines one kind of signature: a [minisign] signature over the exac
 - Both the legacy (`Ed`) and prehashed (`ED`) minisign algorithms are allowed.
 - Through the chain above, the signature covers the statement and the evidence.
 
+**Moving to post-quantum signatures (0.2.1, [RFC 0002](../rfcs/0002-retire-ed25519.md)).**
+Both minisign algorithms are Ed25519, which is not post-quantum. Until 0.3, a minisign signature
+counts as an integrity check only and never yields `verified` ([section 5](05-verification.md)). Producers MAY keep writing
+`MANIFEST.json.minisig` for older tools, but SHOULD NOT present it as authentication.
+
 Without a signature, a bundle can only be checked for integrity. Signing keys belong to the
 producer. Verifiers get public keys through their own trust policy, never from a URL in the bundle.
 
-Planned for 0.3, through an RFC: a DSSE envelope around the statement, signed with Ed25519 or
-ECDSA-P256 keys or with Sigstore keyless signing, so standard in-toto tools can verify the
-statement on its own.
+Planned for 0.3: a DSSE envelope over
+`MANIFEST.json`, signed with ML-DSA-87 (FIPS 204), with an algorithm identifier on each
+signature, key revocation, and no Ed25519 or ECDSA-P256. It restores `verified`, and can be
+added to existing 0.2 bundles without exporting them again.
 
 [minisign]: https://jedisct1.github.io/minisign/

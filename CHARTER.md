@@ -1,6 +1,7 @@
 # Charter
 
-Version 0.2.0, a draft. 0.1.0 was released on 2026-11-22 and 0.2.0 on 2026-11-29.
+Version 0.2.1, a draft. 0.1.0 was released on 2026-11-22, 0.2.0 on 2026-11-29, and 0.2.1 (a
+security amendment) in December 2026.
 
 ## 1. Goal
 

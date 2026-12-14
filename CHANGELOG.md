@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+## [0.2.1] (draft): security amendment
+
+### Security
+- **Moving to post-quantum signatures** ([RFC 0002](rfcs/0002-retire-ed25519.md)). Until 0.3,
+  a minisign (Ed25519) signature counts as an integrity check only, so 0.2 bundles can't reach
+  `verified`. A missing or mismatched signature still
+  fails SIG-001. Updated: spec/04 §4.3, spec/05 step 5 and §5.1, spec/06 §6.3.
+- `verify.py` reports a matching minisign signature as `valid_untrusted` and the result as
+  `integrity_only`. The signed vectors (`signed-mock-bundle`, `signed-review-bundle`, and the
+  0.1 `signed-mock-bundle`) now expect `integrity_only`.
+
+### Changed
+- VERSIONING.md lets a patch release lower what a verifier reports for a security reason,
+  through an RFC, without making any conformant document nonconformant.
+- The planned 0.3 signing RFC moves from Ed25519, ECDSA-P256 and Sigstore keyless to ML-DSA-87.
+- The schemas don't change; documents still declare `0.2.x`.
+
 ## [0.2.0] — 2026-11-29 (draft)
 
 ### Added
