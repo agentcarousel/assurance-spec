@@ -19,7 +19,7 @@ BUNDLE is a .tar.gz or an extracted bundle directory. Exit status: 0 for `verifi
 
 from __future__ import annotations
 
-import collection
+import carousel
 import argparse
 import base64
 import hashlib
@@ -54,7 +54,7 @@ FAILURE_STATUSES = {"failed", "error", "timed_out", "flaky"}
 class Report:
     result: str = "integrity_only"
     signature: str = "absent"
-    collection_data: dict | None = None
+    carousel_data: dict | None = None
     violations: list[tuple[str, str]] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
 
@@ -363,46 +363,52 @@ def declared_version(evidence: dict, statement: dict) -> tuple[str | None, str |
     return version, None
 
 
-def verify_collection(root, listed, schema_sets):
-    schemas = Schemas(SCHEMA_ROOT / "collection" / "0.1")
+def verify_carousel(root, listed, schema_sets):
+    schemas = Schemas(SCHEMA_ROOT / "carousel" / "0.1")
 
     def read(name):
-        data = json.loads((root / f"{name}.json").read_bytes())
+        data = json.loads((root / "evidence" / f"{name}.json").read_bytes())
         errors = schemas.errors(name + ".schema.json", data)
         if errors:
-            raise collection.Invalid("COL-001", errors[0])
+            raise carousel.Invalid("CAR-001", errors[0])
         return data
 
-    document, reviews, summary = (read(name) for name in ("collection", "reviews", "summary"))
+    document = read("carousel")
+    reviews, summary = document["reviews"], document["summary"]
     members = []
     cases = {}
-    fixed = {"collection.json", "reviews.json", "summary.json", "results.csv", "report.md"}
+    fixed = {"evidence/carousel.json", "evidence/results.csv", "report.html"}
     for path, digest in listed.items():
         if path in fixed or re.fullmatch("attachments/[^/]+", path):
             continue
-        if not path.startswith("runs/"):
-            raise collection.Invalid("COL-002", f"unexpected path {path}")
+        if not path.startswith("evidence/runs/"):
+            raise carousel.Invalid("CAR-002", f"unexpected path {path}")
         with tempfile.TemporaryDirectory() as tmp:
             member = unpack(root / path, Path(tmp))
             result = verify(member, None, schema_sets, nested=True)
             if result.result != "integrity_only":
-                raise collection.Invalid("COL-002", f"{path}: {result.violations}")
+                raise carousel.Invalid("CAR-002", f"{path}: {result.violations}")
             evidence = json.loads((member / EVIDENCE).read_bytes())
             rid = evidence["execution"]["run_id"]
-            if (rid in cases or path != f"runs/agentcarousel-evidence-{rid}.tar.gz"
+            if (rid in cases
                     or not evidence["spec"]["version"].startswith("0.2.")):
-                raise collection.Invalid("COL-002", f"invalid member {path}")
-            members.append(collection.index_entry(evidence, path, digest, result.signature))
+                raise carousel.Invalid("CAR-002", f"invalid member {path}")
+            members.append(carousel.index_entry(evidence, path, digest, result.signature))
             cases[rid] = {case["id"]: case["status"] for case in evidence["cases"]}
             if len(cases[rid]) != len(evidence["cases"]):
-                raise collection.Invalid("COL-002", "duplicate case ID")
-    if collection.index(members, document["plan"]) != document:
-        raise collection.Invalid("COL-002", "index differs from member evidence")
-    totals, csv, report = collection.derive(document, cases, reviews)
-    if (totals != summary or csv != (root / "results.csv").read_bytes()
-            or report != (root / "report.md").read_bytes()):
-        raise collection.Invalid("COL-005", "inconsistent derived documents")
-    return {"id": document["id"], "runs": document["runs"], "summary": summary, "reviews": reviews}
+                raise carousel.Invalid("CAR-002", "duplicate case ID")
+    expected = carousel.index([dict(m) for m in members], document["plan"])
+    for n, entry in enumerate(expected["runs"], 1):
+        entry["path"] = f"evidence/runs/agentcarousel-evidence-{n:03}.tar.gz"
+    # Compare against actual paths before accepting index claims.
+    if sorted(members, key=lambda e: e["run_id"]) != document["runs"] or expected != {
+            k: document[k] for k in expected}:
+        raise carousel.Invalid("CAR-002", "index differs from member evidence")
+    totals, csv, report = carousel.derive(document, cases, reviews, (root / SIGNATURE).exists())
+    if (totals != summary or csv != (root / "evidence/results.csv").read_bytes()
+            or report != (root / "report.html").read_bytes()):
+        raise carousel.Invalid("CAR-005", "inconsistent derived documents")
+    return document
 
 
 def verify(bundle: Path, pubkey: Path | None, schema_sets: dict[str, Schemas], *, nested=False) -> Report:
@@ -434,17 +440,20 @@ def verify(bundle: Path, pubkey: Path | None, schema_sets: dict[str, Schemas], *
             report.add(fatal.rule, str(fatal))
             return report
 
-        if "collection.json" in listed or any(path.startswith("runs/") for path in listed):
+        if "evidence/carousel.json" in listed or (EVIDENCE not in listed and (
+                "report.html" in listed or any(path.startswith("evidence/") for path in listed))):
             try:
+                if bundle.is_file() and root.name != "agentcarousel-evidence":
+                    raise carousel.Invalid("CAR-001", "incorrect archive root")
                 if nested:
-                    raise collection.Invalid("COL-002", "collections cannot contain collections")
-                report.collection_data = verify_collection(root, listed, schema_sets)
+                    raise carousel.Invalid("CAR-002", "carousels cannot contain carousels")
+                report.carousel_data = verify_carousel(root, listed, schema_sets)
                 if report.signature == "valid":
                     report.signature = "valid_untrusted"
-            except (collection.Invalid, Fatal) as exc:
+            except (carousel.Invalid, Fatal) as exc:
                 report.add(exc.rule, str(exc))
             except (OSError, ValueError, EOFError, tarfile.TarError) as exc:
-                report.add("COL-001", str(exc))
+                report.add("CAR-001", str(exc))
         elif EVIDENCE not in listed or STATEMENT not in listed:
             report.add("BND-005", "bundle must carry evidence.json and attestation.intoto.json")
         else:
@@ -522,7 +531,7 @@ def main() -> int:
                     "signature": report.signature,
                     "violations": [{"rule": r, "message": m} for r, m in report.violations],
                     "notes": report.notes,
-                    **({"collection": report.collection_data} if report.collection_data else {}),
+                    **({"carousel": report.carousel_data} if report.carousel_data else {}),
                 },
                 indent=2,
             )

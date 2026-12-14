@@ -10,7 +10,7 @@ machine, with no network access and without the tool that wrote it.
 **Status:** version 0.2.0, a draft. Anything can still change before 1.0. Version 0.1 is
 deprecated (see [VERSIONING.md](VERSIONING.md)).
 
-[RFC 0004](rfcs/0004-evidence-collections.md) proposes a separate collection format for multiple original run bundles. It is under review.
+[RFC 0004](rfcs/0004-evidence-carousels.md) proposes a separate carousel format for multiple original run bundles. It is under review.
 
 ## What a bundle contains
 

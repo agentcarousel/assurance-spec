@@ -15,7 +15,7 @@
 |---|---|
 | [0001: `needs_human_review`](0001-needs-human-review.md) | In 0.2.0. Open for comment until 2026-12-13; changes from comments go in a later release |
 
-[RFC 0004 — Multi-run evidence collections](0004-evidence-collections.md) is open for comment through 2026-12-28.
+[RFC 0004 — Simplified carousel evidence](0004-evidence-carousels.md) is open for comment through 2026-12-29.
 
 ## Planned RFCs (0.3)
 
