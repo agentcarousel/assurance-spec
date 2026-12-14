@@ -1,0 +1,6 @@
+{
+  "result": "failed",
+  "rules": [
+    "BND-004"
+  ]
+}

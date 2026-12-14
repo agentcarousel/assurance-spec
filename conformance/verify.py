@@ -19,6 +19,7 @@ BUNDLE is a .tar.gz or an extracted bundle directory. Exit status: 0 for `verifi
 
 from __future__ import annotations
 
+import collection
 import argparse
 import base64
 import hashlib
@@ -53,6 +54,7 @@ FAILURE_STATUSES = {"failed", "error", "timed_out", "flaky"}
 class Report:
     result: str = "integrity_only"
     signature: str = "absent"
+    collection_data: dict | None = None
     violations: list[tuple[str, str]] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
 
@@ -80,11 +82,16 @@ def unpack(archive: Path, dest: Path) -> Path:
     total = 0
     tops: set[str] = set()
     with tarfile.open(archive, "r:gz") as tar:
-        members = tar.getmembers()
-        if len(members) > MAX_FILES:
-            raise Fatal("BND-001", "too many archive entries")
-        for member in members:
+        members = []
+        seen = set()
+        for member in tar:
+            if len(members) >= MAX_FILES:
+                raise Fatal("BND-001", "too many archive entries")
+            members.append(member)
             path = PurePosixPath(member.name)
+            if path in seen or not path.parts or "\\" in member.name or "." in member.name.split("/"):
+                raise Fatal("BND-001", "duplicate or unsafe archive entry")
+            seen.add(path)
             if path.is_absolute() or any(part in ("", ".", "..") for part in path.parts):
                 raise Fatal("BND-001", f"unsafe path in archive: {member.name}")
             if not (member.isfile() or member.isdir()):
@@ -356,7 +363,49 @@ def declared_version(evidence: dict, statement: dict) -> tuple[str | None, str |
     return version, None
 
 
-def verify(bundle: Path, pubkey: Path | None, schema_sets: dict[str, Schemas]) -> Report:
+def verify_collection(root, listed, schema_sets):
+    schemas = Schemas(SCHEMA_ROOT / "collection" / "0.1")
+
+    def read(name):
+        data = json.loads((root / f"{name}.json").read_bytes())
+        errors = schemas.errors(name + ".schema.json", data)
+        if errors:
+            raise collection.Invalid("COL-001", errors[0])
+        return data
+
+    document, reviews, summary = (read(name) for name in ("collection", "reviews", "summary"))
+    members = []
+    cases = {}
+    fixed = {"collection.json", "reviews.json", "summary.json", "results.csv", "report.md"}
+    for path, digest in listed.items():
+        if path in fixed or re.fullmatch("attachments/[^/]+", path):
+            continue
+        if not path.startswith("runs/"):
+            raise collection.Invalid("COL-002", f"unexpected path {path}")
+        with tempfile.TemporaryDirectory() as tmp:
+            member = unpack(root / path, Path(tmp))
+            result = verify(member, None, schema_sets, nested=True)
+            if result.result != "integrity_only":
+                raise collection.Invalid("COL-002", f"{path}: {result.violations}")
+            evidence = json.loads((member / EVIDENCE).read_bytes())
+            rid = evidence["execution"]["run_id"]
+            if (rid in cases or path != f"runs/agentcarousel-evidence-{rid}.tar.gz"
+                    or not evidence["spec"]["version"].startswith("0.2.")):
+                raise collection.Invalid("COL-002", f"invalid member {path}")
+            members.append(collection.index_entry(evidence, path, digest, result.signature))
+            cases[rid] = {case["id"]: case["status"] for case in evidence["cases"]}
+            if len(cases[rid]) != len(evidence["cases"]):
+                raise collection.Invalid("COL-002", "duplicate case ID")
+    if collection.index(members, document["plan"]) != document:
+        raise collection.Invalid("COL-002", "index differs from member evidence")
+    totals, csv, report = collection.derive(document, cases, reviews)
+    if (totals != summary or csv != (root / "results.csv").read_bytes()
+            or report != (root / "report.md").read_bytes()):
+        raise collection.Invalid("COL-005", "inconsistent derived documents")
+    return {"id": document["id"], "runs": document["runs"], "summary": summary, "reviews": reviews}
+
+
+def verify(bundle: Path, pubkey: Path | None, schema_sets: dict[str, Schemas], *, nested=False) -> Report:
     schemas = schema_sets["0.1"]  # the manifest schema is identical in every version
     report = Report()
     with tempfile.TemporaryDirectory() as tmp:
@@ -376,12 +425,27 @@ def verify(bundle: Path, pubkey: Path | None, schema_sets: dict[str, Schemas]) -
                 report.signature = "valid"
             elif signature_path.is_file():
                 report.signature = "present_unverified"
+        except (OSError, ValueError, EOFError, tarfile.TarError) as exc:
+            report.result = "failed"
+            report.add("BND-001", str(exc))
+            return report
         except Fatal as fatal:
             report.result = "failed"
             report.add(fatal.rule, str(fatal))
             return report
 
-        if EVIDENCE not in listed or STATEMENT not in listed:
+        if "collection.json" in listed or any(path.startswith("runs/") for path in listed):
+            try:
+                if nested:
+                    raise collection.Invalid("COL-002", "collections cannot contain collections")
+                report.collection_data = verify_collection(root, listed, schema_sets)
+                if report.signature == "valid":
+                    report.signature = "valid_untrusted"
+            except (collection.Invalid, Fatal) as exc:
+                report.add(exc.rule, str(exc))
+            except (OSError, ValueError, EOFError, tarfile.TarError) as exc:
+                report.add("COL-001", str(exc))
+        elif EVIDENCE not in listed or STATEMENT not in listed:
             report.add("BND-005", "bundle must carry evidence.json and attestation.intoto.json")
         else:
             try:
@@ -458,6 +522,7 @@ def main() -> int:
                     "signature": report.signature,
                     "violations": [{"rule": r, "message": m} for r, m in report.violations],
                     "notes": report.notes,
+                    **({"collection": report.collection_data} if report.collection_data else {}),
                 },
                 indent=2,
             )
