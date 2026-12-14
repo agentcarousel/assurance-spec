@@ -17,7 +17,7 @@ jobs:
         run: pipx install uv==0.13.5
 
       - name: Schemas are valid JSON Schema 2020-12
-        run: uvx check-jsonschema@0.38.2 --check-metaschema schemas/0.1/*.json schemas/0.2/*.json
+        run: uvx check-jsonschema@0.38.2 --check-metaschema schemas/0.1/*.json schemas/0.2/*.json schemas/carousel/0.1/*.json
 
       - name: Conformance vectors
         run: uv run --script conformance/verify.py --vectors conformance/vectors
@@ -30,5 +30,6 @@ jobs:
       - name: Vectors are regenerated from the current example
         run: |
           uv run --script conformance/make_vectors.py
+          python3 conformance/make_carousels.py
           git status --porcelain -- conformance/vectors
           test -z "$(git status --porcelain -- conformance/vectors)"

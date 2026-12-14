@@ -3,6 +3,7 @@
 | File | What it is |
 |---|---|
 | [`verify.py`](verify.py) | A verifier for [spec/05](../spec/05-verification.md), written separately from the AgentCarousel CLI from the spec text and schemas alone. It needs no network. |
+| [Carousel vectors](vectors/carousel-0.1/) | Proposed RFC 0004. Rebuild with `python3 conformance/make_carousels.py`. |
 | [`vectors/0.2/`](vectors/0.2/) | Test bundles for version 0.2. Each `expected.json` gives the result and the rule ids a verifier must report. |
 | [`vectors/0.1-deprecated/`](vectors/0.1-deprecated/) | The frozen 0.1 tests, for verifiers that still check 0.1. They may be removed in 0.3. |
 | [`make_vectors.py`](make_vectors.py) | Rebuilds `vectors/0.2/` from the bundles in [`examples/`](../examples/). |
@@ -11,6 +12,8 @@
 uv run --script conformance/verify.py BUNDLE.tar.gz --minisign-pubkey KEY.pub
 uv run --script conformance/verify.py --vectors conformance/vectors
 ```
+
+Run `python3 conformance/make_carousels.py` to regenerate RFC 0004 vectors. The same verifier accepts a carousel archive and reports its index, review history and counts with `--json`.
 
 ## How the tests are built
 
